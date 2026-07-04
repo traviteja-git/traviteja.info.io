@@ -3,7 +3,7 @@ title: "Building with the Claude API: What Actually Changes"
 description: "The practical developer's guide to the Claude API: statelessness, conversation history, tool use, and when to use a workflow instead of an agent."
 date: "2026-07-04"
 tags: ["claude", "developer-tools", "llm", "agents", "prompt-engineering"]
-image: "../../assets/blog/claude/claude-api-beginners-guide.svg"
+image: "../../assets/blog/claude/claude-api-beginners-guide.png"
 draft: false
 ---
 
@@ -17,7 +17,7 @@ I'd assumed the API kept some kind of session open — a server-side conversatio
 
 That one realization changed how I thought about everything. Once you see the API as a stateless function — give it context, get back a response — the design decisions make sense. Here's what I wish someone had explained before I started building.
 
-![Building with the Claude API](../../assets/blog/claude/claude-api-beginners-guide.svg)
+![Building with the Claude API](../../assets/blog/claude/claude-api-beginners-guide.png)
 
 ---
 
