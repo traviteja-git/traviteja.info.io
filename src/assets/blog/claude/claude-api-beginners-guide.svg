@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <style>
+      text { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    </style>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="card-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accent-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ① Backgrounds -->
+  <rect width="1200" height="630" fill="url(#bg-grad)"/>
+  <rect x="0" y="0" width="1200" height="4" fill="url(#accent-grad)"/>
+
+  <!-- Left content area background hint -->
+  <rect x="60" y="80" width="520" height="470" rx="16" fill="#0f172a" opacity="0.4"/>
+
+  <!-- Right concept cards -->
+  <rect x="640" y="90" width="500" height="120" rx="12" fill="url(#card-grad)" stroke="#1e3a8a" stroke-width="1.5"/>
+  <rect x="640" y="230" width="500" height="120" rx="12" fill="url(#card-grad)" stroke="#1e3a8a" stroke-width="1.5"/>
+  <rect x="640" y="370" width="500" height="120" rx="12" fill="url(#card-grad)" stroke="#1e3a8a" stroke-width="1.5"/>
+
+  <!-- Card accent left bars -->
+  <rect x="640" y="90"  width="4" height="120" rx="2" fill="#2563eb"/>
+  <rect x="640" y="230" width="4" height="120" rx="2" fill="#7c3aed"/>
+  <rect x="640" y="370" width="4" height="120" rx="2" fill="#0891b2"/>
+
+  <!-- Code block visual (left side) -->
+  <rect x="100" y="170" width="440" height="330" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <!-- File header bar -->
+  <rect x="100" y="170" width="440" height="36" rx="10" fill="#1e293b"/>
+  <rect x="100" y="188" width="440" height="18" fill="#1e293b"/>
+  <!-- Window dots -->
+  <circle cx="124" cy="188" r="6" fill="#ef4444"/>
+  <circle cx="144" cy="188" r="6" fill="#f59e0b"/>
+  <circle cx="164" cy="188" r="6" fill="#22c55e"/>
+  <!-- Code body sections -->
+  <rect x="116" y="220" width="408" height="86" rx="6" fill="#1e293b" opacity="0.8"/>
+  <rect x="116" y="318" width="408" height="86" rx="6" fill="#1e293b" opacity="0.5"/>
+  <rect x="116" y="416" width="408" height="64" rx="6" fill="#1e293b" opacity="0.4"/>
+
+  <!-- Separator lines -->
+  <line x1="116" y1="313" x2="524" y2="313" stroke="#334155" stroke-width="1"/>
+  <line x1="116" y1="411" x2="524" y2="411" stroke="#334155" stroke-width="1"/>
+
+  <!-- Bottom accent line -->
+  <line x1="60" y1="570" x2="580" y2="570" stroke="url(#accent-grad)" stroke-width="1.5" opacity="0.5"/>
+
+  <!-- ④ All text labels (last so they render on top) -->
+
+  <!-- Main title -->
+  <text x="80" y="122" font-size="44" font-weight="800" fill="white">Building with the Claude API</text>
+
+  <!-- Subtitle -->
+  <text x="80" y="158" font-size="20" fill="#94a3b8">From using it to building with it.</text>
+
+  <!-- File tab label -->
+  <text x="184" y="189" font-size="11" fill="#94a3b8">main.py</text>
+
+  <!-- Code section 1: import + create -->
+  <text x="128" y="240" font-size="12" fill="#7dd3fc">import <tspan fill="#e2e8f0">anthropic</tspan></text>
+  <text x="128" y="260" font-size="12" fill="#7dd3fc">client <tspan fill="#e2e8f0">= anthropic.Anthropic()</tspan></text>
+  <text x="128" y="280" font-size="12" fill="#e2e8f0">response = client.messages.create(</text>
+  <text x="148" y="298" font-size="12" fill="#7dd3fc">model<tspan fill="#e2e8f0">=</tspan><tspan fill="#86efac">"claude-sonnet-4-6"</tspan><tspan fill="#e2e8f0">,</tspan></text>
+
+  <!-- Code section 2: messages -->
+  <text x="148" y="337" font-size="12" fill="#7dd3fc">messages<tspan fill="#e2e8f0">=[{</tspan><tspan fill="#86efac">"role"</tspan><tspan fill="#e2e8f0">: </tspan><tspan fill="#86efac">"user"</tspan><tspan fill="#e2e8f0">,</tspan></text>
+  <text x="168" y="357" font-size="12" fill="#86efac">"content"<tspan fill="#e2e8f0">: </tspan><tspan fill="#86efac">"Did my ETL run?"</tspan><tspan fill="#e2e8f0">}],</tspan></text>
+  <text x="148" y="377" font-size="12" fill="#7dd3fc">system<tspan fill="#e2e8f0">=</tspan><tspan fill="#86efac">"You are a data engineer."</tspan></text>
+  <text x="128" y="397" font-size="12" fill="#e2e8f0">)</text>
+
+  <!-- Code section 3: result -->
+  <text x="128" y="432" font-size="12" fill="#e2e8f0">print(response.content[0].text)</text>
+  <text x="128" y="454" font-size="11" fill="#475569" font-style="italic"># → "Yes, ETL ran at 02:30 UTC."</text>
+  <text x="128" y="472" font-size="11" fill="#475569" font-style="italic"># Every call is stateless — no session</text>
+
+  <!-- Card 1: Stateless -->
+  <text x="664" y="120" font-size="11" font-weight="600" fill="#60a5fa" letter-spacing="1">① STATELESS</text>
+  <text x="664" y="145" font-size="18" font-weight="700" fill="white">Every call starts fresh</text>
+  <text x="664" y="168" font-size="13" fill="#94a3b8">No session. No memory. You resend the full</text>
+  <text x="664" y="187" font-size="13" fill="#94a3b8">conversation history every single time.</text>
+
+  <!-- Card 2: Tools -->
+  <text x="664" y="260" font-size="11" font-weight="600" fill="#a78bfa" letter-spacing="1">② TOOLS</text>
+  <text x="664" y="285" font-size="18" font-weight="700" fill="white">Connect Claude to real data</text>
+  <text x="664" y="308" font-size="13" fill="#94a3b8">Describe a function. Claude calls it when</text>
+  <text x="664" y="327" font-size="13" fill="#94a3b8">needed. You run it and send back the result.</text>
+
+  <!-- Card 3: Workflows -->
+  <text x="664" y="400" font-size="11" font-weight="600" fill="#22d3ee" letter-spacing="1">③ ARCHITECTURE</text>
+  <text x="664" y="425" font-size="18" font-weight="700" fill="white">Workflow or agent?</text>
+  <text x="664" y="448" font-size="13" fill="#94a3b8">Fixed steps → workflow. Unpredictable path →</text>
+  <text x="664" y="467" font-size="13" fill="#94a3b8">agent. Default to the workflow.</text>
+
+  <!-- Bottom label -->
+  <text x="80" y="600" font-size="13" fill="#475569">traviteja.com · Claude API · Building with AI</text>
+</svg>
