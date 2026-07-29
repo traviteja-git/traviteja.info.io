@@ -1,5 +1,8 @@
 # Netlify redirects — Format: /old-path  /new-path  status
 
+# Trailing-slash normalisation (GSC redirect error fix)
+/about  /about/  301
+
 # Old project detail page (content collection removed, projects are now modals)
 /projects/gcp-data-platform/  /projects/  301
 
