@@ -22,15 +22,21 @@
   </url>
   <url>
     <loc>https://traviteja.com/projects/</loc>
-    <lastmod>2026-02-25</lastmod>
+    <lastmod>2026-07-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://traviteja.com/podcast/</loc>
-    <lastmod>2026-02-25</lastmod>
+    <lastmod>2026-07-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://traviteja.com/privacy/</loc>
+    <lastmod>2026-07-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 
   <!-- Blog posts -->

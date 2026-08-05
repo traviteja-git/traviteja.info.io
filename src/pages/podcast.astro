@@ -1,11 +1,35 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const podcastLD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'PodcastEpisode',
+  url: 'https://traviteja.com/podcast/',
+  name: 'From ETL to Airflow: Transforming Data Engineering at Deloitte Digital',
+  description: 'Raviteja Tholupunoori discusses modernising legacy ETL pipelines to cloud-native Apache Airflow workflows, managing dynamic DAGs at scale, hybrid executors, and building Customer Data Platforms at Deloitte Digital.',
+  datePublished: '2025-04-10',
+  associatedMedia: {
+    '@type': 'MediaObject',
+    contentUrl: 'https://www.youtube.com/watch?v=KfheigCnu_8',
+  },
+  partOfSeries: {
+    '@type': 'PodcastSeries',
+    name: 'Astronomer Dataflow Podcast',
+    url: 'https://www.astronomer.io/podcast/',
+  },
+  actor: {
+    '@type': 'Person',
+    name: 'Raviteja Tholupunoori',
+    url: 'https://traviteja.com',
+  },
+});
 ---
 
 <BaseLayout
   title="Podcast — Raviteja Tholupunoori"
   description="Raviteja Tholupunoori on the Astronomer Dataflow Podcast — From ETL to Airflow: Transforming Data Engineering at Deloitte Digital."
 >
+  <script type="application/ld+json" set:html={podcastLD} slot="head" />
   <header class="mb-10">
     <h1 style="color:var(--fg); font-size:2rem; font-weight:700; margin:0 0 0.75rem;">Podcast</h1>
     <p style="color:var(--fg-muted); font-size:1rem; margin:0; max-width:40rem; line-height:1.7;">
@@ -70,6 +94,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <span class="tag">{tag}</span>
       ))}
     </div>
+
+    <p style="color:var(--fg-muted); font-size:0.875rem; line-height:1.7; max-width:40rem; margin:1.5rem 0 0;">
+      Getting invited onto this episode traces back to being selected for the <a href="https://www.astronomer.io/blog/introducing-cohort-3-astronomer-champions-program-apache-airflow/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Astronomer Champions Program (Cohort 3)</a> — more on that and the rest of my Airflow work is on the <a href="/about" style="color:var(--accent);">About page</a>. I've also written up the underlying architecture decisions in more depth on the <a href="/blog" style="color:var(--accent);">blog</a>, including <a href="/blog/airflow-architecture-simplified/" style="color:var(--accent);">Airflow architecture, simplified</a>.
+    </p>
   </section>
 
   <!-- YouTube embed -->
