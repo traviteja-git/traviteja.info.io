@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import PostEngagement from '../components/PostEngagement.astro';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -24,9 +25,10 @@ interface Props {
   prevPost?: { slug: string; title: string };
   nextPost?: { slug: string; title: string };
   tocNumbered?: boolean;
+  slug?: string;
 }
 
-const { title, description, date, updatedDate, tags = [], image, readingTime, relatedPosts = [], prevPost, nextPost, tocNumbered = true } = Astro.props;
+const { title, description, date, updatedDate, tags = [], image, readingTime, relatedPosts = [], prevPost, nextPost, tocNumbered = true, slug } = Astro.props;
 
 const formatted = new Date(date).toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric',
@@ -117,7 +119,8 @@ const breadcrumbLD = JSON.stringify({
   <!-- Share buttons -->
   <div style="border-top:1px solid var(--border); margin-top:2rem; padding-top:1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
     <span style="color:var(--fg-muted); font-size:0.875rem;">Found this useful? Share it.</span>
-    <div style="display:flex; gap:0.75rem;">
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+      {slug && <PostEngagement part="like" />}
       <a
         href={linkedinShareURL}
         target="_blank"
@@ -140,6 +143,9 @@ const breadcrumbLD = JSON.stringify({
       </a>
     </div>
   </div>
+
+  <!-- Likes and comments (Supabase; hidden unless configured at build time) -->
+  {slug && <PostEngagement part="comments" slug={slug} />}
 
   <!-- Related posts -->
   {relatedPosts.length > 0 && (
