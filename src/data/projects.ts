@@ -120,7 +120,7 @@ export const projects: Project[] = [
   {
     title: "CDM Microservices – Identity & Data Quality",
     company: "Deloitte",
-    role: "Sr. Product Engineer",
+    role: "Product Engineer 2",
     period: "2021 – 2023",
     logo: "/images/logos/deloitte.png",
     endYear: 2023,
@@ -140,7 +140,7 @@ export const projects: Project[] = [
   {
     title: "Apache Airflow – Batch Ingestion Pipeline",
     company: "Deloitte",
-    role: "Sr. Product Engineer",
+    role: "Product Engineer 2",
     period: "2023 – 2024",
     logo: "/images/logos/deloitte.png",
     endYear: 2024,
@@ -158,10 +158,10 @@ export const projects: Project[] = [
   {
     title: "Identity Resolution – Cloud Agnostic Platform",
     company: "Deloitte",
-    role: "Sr. Product Engineer",
-    period: "2023 – Present",
+    role: "Product Engineer 2",
+    period: "2023 – 2024",
     logo: "/images/logos/deloitte.png",
-    endYear: null,
+    endYear: 2024,
     tech: ["Apache Spark", "Apache Airflow", "Python", "GCP", "AWS", "Azure", "Databricks", "MongoDB", "PostgreSQL", "Docker", "Kubernetes"],
     description: "Migrated legacy .NET identity resolution pipeline to Apache Spark processing 800M records, then expanded to AWS and Azure (Databricks) — full multi-cloud support within 3 months.",
     highlights: [
@@ -184,10 +184,10 @@ export const projects: Project[] = [
   {
     title: "Customer Segmentation – 3P Data & MRD Pipeline",
     company: "Deloitte",
-    role: "Sr. Product Engineer",
-    period: "2025 – Present",
+    role: "Software Engineer III",
+    period: "2025 – 2026",
     logo: "/images/logos/deloitte.png",
-    endYear: null,
+    endYear: 2026,
     tech: ["PySpark", "Databricks", "Feature Foundry", "Jupyter Notebooks", "GCP"],
     description: "Designed a PySpark-based Data Prep Pipeline with advanced data quality checks to generate Final MRD for segmentation analysis.",
     highlights: [
@@ -201,10 +201,10 @@ export const projects: Project[] = [
   {
     title: "Customer Growth Opportunity Platform – AI/ML & Cloud-Native Architecture",
     company: "Deloitte",
-    role: "Senior Backend Engineer / Architect",
-    period: "Jan 2026 – Present",
+    role: "Software Engineer III",
+    period: "Jan 2026 – Aug 2026",
     logo: "/images/logos/deloitte.png",
-    endYear: null,
+    endYear: 2026,
     tech: ["GCP", "GKE", "KEDA", "Kubernetes", "Python", "PySpark", "BigQuery", "Cloud Run", "Helm"],
     description: "Architected an AI/ML platform surfacing customer growth opportunities, leading its containerization on GKE and pioneering HTTP-trigger-based KEDA autoscaling — establishing the reference pattern adopted across the broader product portfolio.",
     highlights: [
@@ -213,6 +213,24 @@ export const projects: Project[] = [
       "Established Customer Growth as the first product in the portfolio to adopt the HTTP-trigger KEDA pattern, making it the reference architecture for sibling products.",
       "Partnered with DevOps to codify the deployment shape so adjacent teams could re-use it without re-architecting from scratch.",
       "Drove security remediation across the codebase (Mend scan findings), keeping the platform compliant alongside the modernization work.",
+    ],
+  },
+  {
+    title: "Retail Pricing Platform – Zone & Store Pricing",
+    company: "Deloitte",
+    role: "Software Engineer III",
+    period: "Sept 2026 – Present",
+    logo: "/images/logos/deloitte.png",
+    endYear: null,
+    tech: ["Python", "FastAPI", "PostgreSQL", "Kubernetes", "GCP", "KEDA", "ArgoCD"],
+    description: "Leading a 10-member engineering team delivering zone- and store-level retail pricing applications, from core pricing architecture through release and production stabilization.",
+    highlights: [
+      "Led a 10-member cross-functional engineering team, coordinating feature development, release readiness, testing, and production stabilization.",
+      "Architected core pricing capabilities: precomputed effective-price processing, recommendation CRUD workflows, competitor bundle support, and nested price-change database migrations.",
+      "Led end-to-end delivery of base-price, recommendation, constraint, batching, RBAC, and pricing-data ingestion workflows.",
+      "Directed remediation of 22 release-critical defects using incremental PR, merge, and validation cycles.",
+      "Modernized CI/CD pipelines, upgraded container and build configurations, and drove remediation of Snyk, OSS, DAST, and SonarQube findings.",
+      "Reviewed 114 pull requests and delivered 63 merged PRs, strengthening code quality, repository governance, and security.",
     ],
   },
 ];
