@@ -1,0 +1,58 @@
+name: Supabase maintenance
+
+# 1. Adds new blog post slugs to the posts table so they can be liked and
+#    commented on (needs the SUPABASE_SECRET_KEY repository secret).
+# 2. Pings the database weekly so the free project is not paused for
+#    inactivity.
+# Both steps skip quietly until the Supabase settings are added.
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/content/blog/**']
+  schedule:
+    - cron: '30 3 * * 1'   # Mondays 03:30 UTC (09:00 IST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
+      PUBLISHABLE_KEY: ${{ vars.PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync post slugs
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SECRET_KEY" ]; then
+            echo "Supabase URL or secret key not set; skipping slug sync."
+            exit 0
+          fi
+          slugs=()
+          for f in src/content/blog/*.md; do
+            grep -qE '^draft:[[:space:]]*true' "$f" && continue
+            slugs+=("$(basename "$f" .md)")
+          done
+          body=$(printf '%s\n' "${slugs[@]}" | jq -R '{slug: .}' | jq -s .)
+          echo "Syncing ${#slugs[@]} slugs"
+          curl --fail-with-body -sS -X POST "$SUPABASE_URL/rest/v1/posts" \
+            -H "apikey: $SECRET_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: resolution=ignore-duplicates,return=minimal" \
+            --data "$body"
+
+      - name: Keep-alive ping
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$PUBLISHABLE_KEY" ]; then
+            echo "Supabase settings not set; skipping keep-alive."
+            exit 0
+          fi
+          curl --fail-with-body -sS "$SUPABASE_URL/rest/v1/rpc/get_post_stats?p_slug=what-is-claude-ai" \
+            -H "apikey: $PUBLISHABLE_KEY"
+          echo

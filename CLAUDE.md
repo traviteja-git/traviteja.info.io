@@ -142,6 +142,13 @@ Existing diagrams in `public/diagrams/` for reference:
 
 `public/sitemap.xml` is **manually maintained**. `@astrojs/sitemap` is intentionally not used (caused CI failures). When adding a blog post, copy an existing `<url>` block and update `<loc>` and `<lastmod>`.
 
+## Likes and Comments (Supabase)
+
+- `src/components/PostEngagement.astro` renders the like button (share bar) and comments section in `BlogLayout.astro`. It renders nothing unless `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set at build time (GitHub Actions variables; see `.env.example` for local dev).
+- Client code in `src/scripts/` (`supabase-lite.ts`, `post-engagement.ts`) is loaded on demand. It uses plain `fetch`, not `@supabase/supabase-js`, to avoid a new dependency.
+- Database schema, Row Level Security and triggers: `supabase/migrations/`. Security relies entirely on RLS, so never ship the secret key in the site.
+- `.github/workflows/supabase-maintenance.yml` adds new post slugs to the `posts` table and pings the project weekly so the free tier doesn't pause.
+
 ## CI/CD Sensitivity
 
 The GitHub Actions pipeline (`.github/workflows/deploy.yml`) runs on Linux with `npm ci`. Installing new packages on macOS can produce a `package-lock.json` incompatible with the Linux CI runner — especially `@types/node` version mismatches. Prefer avoiding new dependencies when possible.
