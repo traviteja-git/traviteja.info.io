@@ -1,6 +1,6 @@
 # traviteja.com — Agent & Contributor Guide
 
-Personal portfolio and technical blog of **Raviteja Tholupunoori**, Senior Data Engineer & Cloud Architect, 9+ years at Deloitte. Apache Airflow Champion. Featured on the Astronomer podcast.
+Personal portfolio and technical blog of **Raviteja Tholupunoori**, Senior Data Engineer & Cloud Architect, 10+ years of experience. Apache Airflow Champion. Featured on the Astronomer podcast.
 
 **Live site:** https://traviteja.com
 **GitHub repo:** https://github.com/traviteja-git/traviteja.info.io
