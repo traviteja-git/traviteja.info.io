@@ -1,7 +1,8 @@
 -- Likes and comments for traviteja.com blog posts.
 --
 -- Run once in the Supabase dashboard: SQL Editor -> New query -> paste this
--- whole file -> Run. It is safe to keep in this public repo: it holds no keys.
+-- whole file -> Run, then do the same with 20261211133000_advisor_fixes.sql.
+-- It is safe to keep in this public repo: it holds no keys.
 --
 -- Security model: the static site talks to Supabase directly with the
 -- publishable key, so Row Level Security, column grants and triggers below are
@@ -96,15 +97,15 @@ grant select (id, display_name, avatar_url) on public.profiles to anon, authenti
 grant update (display_name) on public.profiles to authenticated;
 create policy profiles_read on public.profiles for select using (true);
 create policy profiles_update_own on public.profiles for update to authenticated
-  using (id = auth.uid()) with check (id = auth.uid());
+  using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
 -- likes: see, add and remove only your own
 revoke all on public.likes from anon, authenticated;
 grant select, delete on public.likes to authenticated;
 grant insert (post_slug) on public.likes to authenticated;
-create policy likes_read_own   on public.likes for select to authenticated using (user_id = auth.uid());
-create policy likes_insert_own on public.likes for insert to authenticated with check (user_id = auth.uid());
-create policy likes_delete_own on public.likes for delete to authenticated using (user_id = auth.uid());
+create policy likes_read_own   on public.likes for select to authenticated using (user_id = (select auth.uid()));
+create policy likes_insert_own on public.likes for insert to authenticated with check (user_id = (select auth.uid()));
+create policy likes_delete_own on public.likes for delete to authenticated using (user_id = (select auth.uid()));
 
 -- comments: approved are public; authors see their own pending; admins see all
 revoke all on public.comments from anon, authenticated;
@@ -113,13 +114,13 @@ grant insert (post_slug, parent_id, body) on public.comments to authenticated;
 grant update (body) on public.comments to authenticated;
 grant delete on public.comments to authenticated;
 create policy comments_read on public.comments for select
-  using (status = 'approved' or user_id = auth.uid() or public.is_admin());
+  using (status = 'approved' or user_id = (select auth.uid()) or (select public.is_admin()));
 create policy comments_insert on public.comments for insert to authenticated
-  with check (user_id = auth.uid() and public.is_real_user());
+  with check (user_id = (select auth.uid()) and (select public.is_real_user()));
 create policy comments_update_own on public.comments for update to authenticated
-  using (user_id = auth.uid()) with check (user_id = auth.uid());
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy comments_delete on public.comments for delete to authenticated
-  using (user_id = auth.uid() or public.is_admin());
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 3. Triggers: profiles, counters, moderation, rate limits
