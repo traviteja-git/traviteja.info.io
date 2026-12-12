@@ -4,6 +4,7 @@ import PostEngagement from '../components/PostEngagement.astro';
 import SupabasePreconnect from '../components/SupabasePreconnect.astro';
 import ViewCount from '../components/ViewCount.astro';
 import { Image } from 'astro:assets';
+import { guideFor } from '../data/guides';
 import type { ImageMetadata } from 'astro';
 
 interface RelatedPost {
@@ -31,6 +32,7 @@ interface Props {
 }
 
 const { title, description, date, updatedDate, tags = [], image, readingTime, relatedPosts = [], prevPost, nextPost, tocNumbered = true, slug } = Astro.props;
+const inGuide = slug ? guideFor(slug) : undefined;
 
 const formatted = new Date(date).toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric',
@@ -71,7 +73,7 @@ const breadcrumbLD = JSON.stringify({
   <div id="reading-progress" style="position:fixed; top:0; left:0; height:2px; width:0%; background:var(--accent); z-index:999; transition:width 0.08s linear;" aria-hidden="true"></div>
 
   <!-- Back link -->
-  <a href="/blog" title="All articles" style="color:var(--fg-muted); font-size:0.875rem;" class="inline-flex items-center gap-1 hover:opacity-70 transition-opacity mb-8">
+  <a href="/blog/" title="All articles" style="color:var(--fg-muted); font-size:0.875rem;" class="inline-flex items-center gap-1 hover:opacity-70 transition-opacity mb-8">
     ← All articles
   </a>
 
@@ -84,7 +86,7 @@ const breadcrumbLD = JSON.stringify({
       {title}
     </h1>
     <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-top:0.25rem;">
-      <a href="/about" style="display:flex; align-items:center; gap:0.5rem; text-decoration:none;" title="About Raviteja">
+      <a href="/about/" style="display:flex; align-items:center; gap:0.5rem; text-decoration:none;" title="About Raviteja">
         <img src="/avatar.jpg" alt="Raviteja Tholupunoori" width="32" height="32"
           style="border-radius:50%; object-fit:cover; object-position:center 15%; border:1.5px solid var(--border); flex-shrink:0; width:32px; height:32px; min-width:32px;" />
         <span style="color:var(--fg); font-size:0.875rem; font-weight:500;" class="hover:text-[var(--accent)] transition-colors">Raviteja</span>
@@ -152,6 +154,19 @@ const breadcrumbLD = JSON.stringify({
   <!-- Likes and comments (Supabase; hidden unless configured at build time) -->
   {slug && <PostEngagement part="comments" slug={slug} />}
 
+  <!-- Reading guide this post belongs to -->
+  {inGuide && (
+    <a
+      href={`/guides/${inGuide.guide.id}/`}
+      title={inGuide.guide.title}
+      style="display:block; margin-top:3rem; padding:0.875rem 1rem; border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:8px; text-decoration:none;"
+      class="hover:border-[var(--accent)] transition-colors"
+    >
+      <span style="color:var(--fg-muted); font-size:0.8rem;">Part {inGuide.index + 1} of {inGuide.total} in</span>
+      <span style="display:block; color:var(--fg); font-size:0.95rem; font-weight:600;">{inGuide.guide.title} →</span>
+    </a>
+  )}
+
   <!-- Related posts -->
   {relatedPosts.length > 0 && (
     <div style="margin-top:3rem;">
@@ -208,7 +223,7 @@ const breadcrumbLD = JSON.stringify({
 
   <!-- Footer nav -->
   <div style="border-top:1px solid var(--border); margin-top:2rem; padding-top:1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
-    <a href="/blog" title="Back to all articles" style="color:var(--fg-muted); font-size:0.875rem;" class="hover:opacity-70 transition-opacity">
+    <a href="/blog/" title="Back to all articles" style="color:var(--fg-muted); font-size:0.875rem;" class="hover:opacity-70 transition-opacity">
       ← Back to all articles
     </a>
     <a href="/rss.xml" title="RSS feed" style="color:var(--fg-muted); font-size:0.8rem; display:inline-flex; align-items:center; gap:0.3rem;" class="hover:text-[var(--accent)] transition-colors">

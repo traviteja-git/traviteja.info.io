@@ -287,3 +287,7 @@ Every Claude interaction — text, image, code, agent — flows through the same
 Once you see it as a stateless inference function — not a chatbot — the design decisions make sense. Stateless means infinitely scalable. The context window is RAM, not a database. Prompt caching is how you avoid paying to re-read the same documents on every request. Tool use is how you connect that stateless function to the rest of your stack.
 
 That's the full picture. Everything else is details.
+
+---
+
+*To put this into practice, [Building with the Claude API](/blog/claude-api-beginners-guide/) walks through your first requests, and [Claude Code Subagents](/blog/claude-code-subagents/) shows the context window idea at work: each subagent gets a fresh one.*

@@ -17,7 +17,7 @@ Subagents fix this. And once I started using them properly, I stopped dreading l
 
 ## What a subagent actually is
 
-A subagent is a separate Claude Code instance with its own isolated context window. Your main session (the orchestrator) hands it a specific task, it does the work in its own clean window, and it sends only the result back.
+A subagent is a separate Claude Code instance with its own isolated [context window](/blog/how-claude-works-architecture/). Your main session (the orchestrator) hands it a specific task, it does the work in its own clean window, and it sends only the result back.
 
 ![Orchestrator delegates to specialized subagents running in parallel — only summaries return to the main context](/diagrams/subagent-orchestration.svg)
 
@@ -185,3 +185,5 @@ The context isolation helps too. Each subagent starts fresh, so you're not payin
 ---
 
 *The community is building this out fast — the [awesome-claude-code-subagents](https://github.com/VoltAgent/awesome-claude-code-subagents) repo has 100+ ready-to-use definitions. A good place to start is just forking one that matches a task you repeat often, tweaking the system prompt to fit your codebase, and going from there.*
+
+*Subagents keep your context clean. [Agent Skills](/blog/claude-agent-skills/) solve the other half of the problem: the instructions you'd otherwise retype every session.*

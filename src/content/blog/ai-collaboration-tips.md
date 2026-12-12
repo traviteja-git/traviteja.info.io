@@ -102,3 +102,7 @@ Write one sentence: why is this approach right for your specific system, not jus
 If you can't write it, keep reviewing.
 
 That's the work. It doesn't go away just because the code looks clean.
+
+---
+
+*The PySpark lesson is the same one behind [Claude 101](/blog/claude-101-how-to-get-good-answers/): specific constraints get specific answers. And if you're still choosing a tool to work with, [What is Claude AI?](/blog/what-is-claude-ai/) is my honest review after using it for real work.*

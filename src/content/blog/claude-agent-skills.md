@@ -256,4 +256,4 @@ Look back at your last ten Claude sessions. Find the instruction you typed more 
 
 ---
 
-*Anthropic offers a free certification course on Agent Skills at [anthropic.skilljar.com/introduction-to-agent-skills](https://anthropic.skilljar.com/introduction-to-agent-skills). Full documentation at [docs.anthropic.com](https://docs.anthropic.com/en/docs/claude-code/skills). If you're using subagents alongside skills, the [Claude Code Subagents guide](/blog/claude-code-subagents) covers that side in depth.*
+*Anthropic offers a free certification course on Agent Skills at [anthropic.skilljar.com/introduction-to-agent-skills](https://anthropic.skilljar.com/introduction-to-agent-skills). Full documentation at [docs.anthropic.com](https://docs.anthropic.com/en/docs/claude-code/skills). If you're using subagents alongside skills, the [Claude Code Subagents guide](/blog/claude-code-subagents/) covers that side in depth.*

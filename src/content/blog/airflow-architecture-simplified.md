@@ -158,4 +158,6 @@ If you like the diagrams, all designs (GIFs, images, and draw.io templates) are 
 
 **Repo:** [https://github.com/raviteja-git/Airflow/tree/main/Airflow%20Architecture](https://github.com/raviteja10096/Airflow/tree/main/Airflow_Architecture)
 
+Want to run these components yourself? [Airflow Installation Simplified](/blog/airflow-installation-docker-compose/) sets up the scheduler, webserver, workers and metadata database with Docker Compose. For how they come together on a real project, see [Solving Data Pipeline Challenges with Apache Airflow](/blog/solving-data-pipeline-challenges-with-airflow/).
+
 Feel free to reach out on [LinkedIn](https://www.linkedin.com/in/traviteja/) if you have any questions or want to learn more about Airflow!

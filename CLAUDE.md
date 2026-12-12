@@ -142,6 +142,12 @@ Existing diagrams in `public/diagrams/` for reference:
 
 `public/sitemap.xml` is **manually maintained**. `@astrojs/sitemap` is intentionally not used (caused CI failures). When adding a blog post, copy an existing `<url>` block and update `<loc>` and `<lastmod>`.
 
+## Reading Guides and Internal Links
+
+- `src/data/guides.ts` defines the topic hubs ("Claude for engineers", "Apache Airflow"), rendered by `src/pages/guides/[id].astro` at `/guides/<id>/`. Each entry is a post slug plus a one-line reason to read it, grouped into ordered sections. Missing or draft slugs are skipped at build time.
+- When adding a post, add it to the right guide (or a new one) and to `public/sitemap.xml` if a new guide page is created. `BlogLayout.astro` shows a "Part N of M in <guide>" link on every post that a guide lists, and the blog index links each guide under its intro.
+- Link 2 to 4 related posts inside each new article. Internal links always end with a slash (`/blog/<slug>/`), because the site uses `trailingSlash: 'always'` and a link without it redirects.
+
 ## Likes and Comments (Supabase)
 
 - `src/components/PostEngagement.astro` renders the thumbs-up (like) button (under the title and in the share bar) and the comments section in `BlogLayout.astro`. It renders nothing unless `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set at build time (GitHub Actions variables; see `.env.example` for local dev).

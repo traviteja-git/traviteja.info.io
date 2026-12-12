@@ -195,3 +195,7 @@ None of this is really about AI. Clear module names, type hints, documented deci
 AI tools just made the cost of skipping it immediate. A poorly documented function used to catch up with you in a code review weeks later. Now it shows up in the next Copilot suggestion.
 
 Honestly, that's a useful feedback loop.
+
+---
+
+*If you use Claude Code, the instruction file is the first layer. [Agent Skills](/blog/claude-agent-skills/) and [subagents](/blog/claude-code-subagents/) are the next two.*
