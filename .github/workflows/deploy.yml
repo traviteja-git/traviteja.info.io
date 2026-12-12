@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '0 1 * * *'   # Daily 01:00 UTC (06:30 IST): refresh blog view counts
   workflow_dispatch:
 
 permissions:
@@ -29,6 +31,15 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Fetch blog view counts (Google Analytics)
+        # Writes src/data/post-views.json. Skips quietly until both secrets
+        # are set, and never fails the deploy: on an error it leaves a
+        # warning on the run and the counts stay hidden.
+        run: node scripts/fetch-ga-views.mjs
+        env:
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA4_SERVICE_ACCOUNT_KEY: ${{ secrets.GA4_SERVICE_ACCOUNT_KEY }}
 
       - name: Build
         run: npm run build

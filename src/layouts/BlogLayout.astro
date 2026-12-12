@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import PostEngagement from '../components/PostEngagement.astro';
 import SupabasePreconnect from '../components/SupabasePreconnect.astro';
+import { getViews, formatViews } from '../lib/post-views';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -30,6 +31,7 @@ interface Props {
 }
 
 const { title, description, date, updatedDate, tags = [], image, readingTime, relatedPosts = [], prevPost, nextPost, tocNumbered = true, slug } = Astro.props;
+const views = getViews(slug);
 
 const formatted = new Date(date).toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric',
@@ -101,6 +103,12 @@ const breadcrumbLD = JSON.stringify({
           <>
             <span style="opacity:0.4;">·</span>
             <span>{readingTime} min read</span>
+          </>
+        )}
+        {views > 0 && (
+          <>
+            <span style="opacity:0.4;">·</span>
+            <span>{formatViews(views)}</span>
           </>
         )}
       </p>

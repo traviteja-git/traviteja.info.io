@@ -151,6 +151,13 @@ Existing diagrams in `public/diagrams/` for reference:
 - Database schema, Row Level Security and triggers: `supabase/migrations/`. Security relies entirely on RLS, so never ship the secret key in the site.
 - `.github/workflows/supabase-maintenance.yml` adds new post slugs to the `posts` table and pings the project weekly so the free tier doesn't pause.
 
+## View Counts (Google Analytics)
+
+- Each post page (meta row, after reading time) and each `BlogCard` (after the date) shows the post's all-time views from GA4, like "1.2K views". Hidden at 0.
+- `scripts/fetch-ga-views.mjs` (Node built-ins only) runs in `deploy.yml` before the build and writes `src/data/post-views.json`; `src/lib/post-views.ts` reads it at build time, so there is no client JS. `deploy.yml` also runs daily (01:00 UTC) to refresh the numbers.
+- Needs the GitHub Actions secrets `GA4_PROPERTY_ID` (numeric property ID, not the `G-...` tag ID) and `GA4_SERVICE_ACCOUNT_KEY` (service account JSON key with Viewer access on the property; Google Analytics Data API enabled). Without them, or on an API error, the step skips with a warning and the deploy carries on.
+- Keep the committed `src/data/post-views.json` empty (`"views": {}`); CI fills it.
+
 ## CI/CD Sensitivity
 
 The GitHub Actions pipeline (`.github/workflows/deploy.yml`) runs on Linux with `npm ci`. Installing new packages on macOS can produce a `package-lock.json` incompatible with the Linux CI runner — especially `@types/node` version mismatches. Prefer avoiding new dependencies when possible.
