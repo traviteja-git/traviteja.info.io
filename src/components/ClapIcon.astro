@@ -1,0 +1,19 @@
+---
+// Clapping hands: a front hand over a second one, with a small burst.
+// Same line weight as the eye icon. Takes its colour from the text around it;
+// the hands are filled with --clap-fill (the page background by default) so the
+// front hand hides the one behind it. Set --clap-fill to tint them when clapped.
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 14, class: className } = Astro.props;
+const hand =
+  'M9 21.6C6.8 21 5.2 19.6 4.4 17.4L2.8 13a1.6 1.6 0 0 1 2.9-1.3L8 15.2V6a2 2 0 0 1 4 0v5V4.6a2 2 0 0 1 4 0V11V6.4a2 2 0 0 1 4 0V16c0 3.2-2.4 5.6-5.6 5.6Z';
+const fill = 'fill: var(--clap-fill, var(--bg));';
+---
+<svg class={className} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(4.2 -1.2) rotate(-4 12 12) scale(.82)"><path d={hand} style={fill} /></g>
+  <g transform="translate(1.2 2.6) rotate(-14 12 12) scale(.82)"><path d={hand} style={fill} /></g>
+  <path d="M3 5.2 4.6 6.6M5.6 2.4l.6 2M2 8.4l2 .2" />
+</svg>

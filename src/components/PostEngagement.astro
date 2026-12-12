@@ -10,6 +10,8 @@
 //
 // The client code is a deferred module script, so it loads alongside the page
 // and never blocks rendering.
+import ClapIcon from './ClapIcon.astro';
+
 interface Props {
   part: 'top' | 'like' | 'comments';
   slug?: string;
@@ -32,10 +34,9 @@ const enabled = Boolean(url && key && /^https:\/\//.test(url ?? ''));
       data-pe-like
       data-pe-pending
     >
-      <span class="pe-clap" aria-hidden="true">👏</span>
+      <ClapIcon size={16} class="pe-clap" />
       <span class="pe-clap-word">Clap</span>
       <span class="pe-like-count" data-pe-like-count></span>
-      <span class="pe-clap-mine" data-pe-clap-mine aria-hidden="true"></span>
     </button>
     <button type="button" class="pe-undo" data-pe-undo hidden>Undo claps</button>
     {part === 'top' && (
@@ -96,16 +97,15 @@ const enabled = Boolean(url && key && /^https:\/\//.test(url ?? ''));
   }
   .pe-like-msg { font-size: 0.78rem; color: #dc2626; }
   .pe-like-msg:empty { display: none; }
-  .pe-like .pe-clap { font-size: 1rem; line-height: 1; display: inline-block; }
-  .pe-like[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); }
+  .pe-like { --clap-fill: var(--bg-subtle); }
+  .pe-like :global(.pe-clap) { display: block; flex-shrink: 0; }
+  .pe-like[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); --clap-fill: color-mix(in srgb, var(--accent) 18%, var(--bg-subtle)); }
   .pe-clap-word { font-weight: 500; }
   .pe-like-count { min-width: 1ch; font-variant-numeric: tabular-nums; }
-  .pe-clap-mine { font-size: 0.72rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .pe-clap-mine:empty { display: none; }
   .pe-like { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-  .pe-like.pe-clapped .pe-clap { animation: pe-pop 0.3s ease-out; }
+  .pe-like.pe-clapped :global(.pe-clap) { animation: pe-pop 0.3s ease-out; }
   @keyframes pe-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
-  @media (prefers-reduced-motion: reduce) { .pe-like.pe-clapped .pe-clap { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .pe-like.pe-clapped :global(.pe-clap) { animation: none; } }
   .pe-undo { background: none; border: 0; padding: 0; cursor: pointer; font-size: 0.78rem; color: var(--fg-muted); text-decoration: underline; text-underline-offset: 2px; }
   .pe-undo:hover { color: var(--accent); }
   .pe-undo[hidden] { display: none; }
