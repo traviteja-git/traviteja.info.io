@@ -1,13 +1,18 @@
-// Thumbs-up (like) button + comments for a blog post. Started by
+// Clap button + comments for a blog post. Started by
 // PostEngagement.astro's deferred module script as soon as the page parses;
 // it never blocks rendering.
 import { SupabaseLite, type SbError, type SbSession } from './supabase-lite';
 
 interface Stats {
-  like_count: number;
+  clap_count: number;
   comment_count: number;
-  liked_by_me: boolean;
+  my_claps: number;
 }
+
+/** Most claps one reader can give one post (matches the check in the claps SQL). */
+const MAX_CLAPS = 50;
+/** Taps within this window are saved as one request. */
+const CLAP_SAVE_DELAY_MS = 600;
 
 interface FeedRow {
   id: number;
@@ -89,7 +94,7 @@ function errorText(e: unknown): string {
   return 'Something went wrong, please try again.';
 }
 
-// ── Turnstile (only loaded on the first Like click, and only if configured) ──
+// ── Turnstile (only loaded on the first clap, and only if configured) ──
 
 let turnstileScript: Promise<void> | null = null;
 
@@ -135,6 +140,7 @@ export async function mountEngagement(root: HTMLElement): Promise<void> {
   const returnTo = `${location.origin}${location.pathname}`;
   const likeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pe-like]'));
   const likeMsgs = Array.from(document.querySelectorAll<HTMLElement>('[data-pe-like-msg]'));
+  const undoBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pe-undo]'));
   const commentLinks = Array.from(document.querySelectorAll<HTMLElement>('[data-pe-comments-link]'));
   let likeMsgTimer: ReturnType<typeof setTimeout> | undefined;
   const countLabel = root.querySelector<HTMLElement>('[data-pe-count]');
@@ -143,12 +149,17 @@ export async function mountEngagement(root: HTMLElement): Promise<void> {
   const status = root.querySelector<HTMLElement>('[data-pe-status]')!;
   const captchaHost = root.querySelector<HTMLElement>('[data-pe-captcha]')!;
 
-  let stats: Stats = { like_count: 0, comment_count: 0, liked_by_me: false };
+  let stats: Stats = { clap_count: 0, comment_count: 0, my_claps: 0 };
+  // Claps the server has for this reader; stats.my_claps runs ahead of it
+  // while taps wait to be saved.
+  let savedClaps = 0;
+  let clapsReady = false; // false until get_post_claps answers (SQL applied)
+  let clapTimer: ReturnType<typeof setTimeout> | undefined;
   let feed: FeedRow[] = [];
   let session: SbSession | null = null;
   let replyTo: number | null = null;
   let editing: number | null = null;
-  let likeBusy = false;
+  let clapBusy = false;
 
   const say = (msg: string, tone: 'info' | 'error' = 'info') => {
     status.textContent = msg;
@@ -162,9 +173,27 @@ export async function mountEngagement(root: HTMLElement): Promise<void> {
   // `asReader` reads what every visitor sees, without the session. It needs no
   // token refresh and no CORS preflight, so it is the fast first paint.
   async function loadStats(asReader = false) {
-    const path = `rpc/get_post_stats?p_slug=${encodeURIComponent(slug!)}`;
-    const rows = asReader ? await sb.publicGet<Stats[]>(path) : await sb.rest<Stats[]>(path);
-    stats = rows?.[0] ?? { like_count: 0, comment_count: 0, liked_by_me: false };
+    const path = `rpc/get_post_claps?p_slug=${encodeURIComponent(slug!)}`;
+    try {
+      const rows = asReader ? await sb.publicGet<Stats[]>(path) : await sb.rest<Stats[]>(path);
+      const next = rows?.[0] ?? { clap_count: 0, comment_count: 0, my_claps: 0 };
+      clapsReady = true;
+      savedClaps = next.my_claps;
+      // Keep taps that are still waiting to be saved.
+      const unsaved = Math.max(0, stats.my_claps - savedClaps);
+      stats = clapTimer || clapBusy
+        ? { ...next, my_claps: next.my_claps + unsaved, clap_count: next.clap_count + unsaved }
+        : next;
+    } catch {
+      // The claps SQL is not in the database yet: keep the clap button hidden
+      // and still show the comment count from the older function.
+      clapsReady = false;
+      const old = `rpc/get_post_stats?p_slug=${encodeURIComponent(slug!)}`;
+      const rows = asReader
+        ? await sb.publicGet<{ comment_count: number }[]>(old)
+        : await sb.rest<{ comment_count: number }[]>(old);
+      stats = { clap_count: 0, comment_count: rows?.[0]?.comment_count ?? 0, my_claps: 0 };
+    }
   }
 
   async function loadFeed(asReader = false) {
@@ -207,16 +236,28 @@ export async function mountEngagement(root: HTMLElement): Promise<void> {
     renderForm();
   }
 
-  // ── like ──
+  // ── claps ──
+  // The buttons keep their data-pe-like hooks from the old thumbs-up.
 
   function renderLike() {
+    const mine = stats.my_claps;
     for (const btn of likeBtns) {
-      btn.removeAttribute('data-pe-pending');
-      btn.setAttribute('aria-pressed', String(stats.liked_by_me));
-      btn.title = stats.liked_by_me ? 'Unlike' : 'Like this post';
+      if (clapsReady) btn.removeAttribute('data-pe-pending');
+      btn.setAttribute('aria-pressed', String(mine > 0));
+      btn.disabled = false;
+      btn.title =
+        mine >= MAX_CLAPS
+          ? `You gave this post ${MAX_CLAPS} claps, the most one reader can give`
+          : mine > 0
+            ? `You clapped ${mine} time${mine === 1 ? '' : 's'}. Tap to clap again`
+            : 'Clap for this post. Tap more than once to clap more';
+      btn.setAttribute('aria-label', `Clap for this post. ${stats.clap_count} claps${mine ? `, ${mine} from you` : ''}`);
       const count = btn.querySelector('[data-pe-like-count]');
-      if (count) count.textContent = String(stats.like_count);
+      if (count) count.textContent = String(stats.clap_count);
+      const yours = btn.querySelector<HTMLElement>('[data-pe-clap-mine]');
+      if (yours) yours.textContent = mine > 0 ? `+${mine}` : '';
     }
+    for (const u of undoBtns) u.hidden = !clapsReady || mine === 0;
     for (const link of commentLinks) {
       link.removeAttribute('data-pe-pending');
       const text = link.querySelector('[data-pe-comments-text]');
@@ -239,37 +280,106 @@ export async function mountEngagement(root: HTMLElement): Promise<void> {
     return sb.signInAnonymously(token);
   }
 
-  async function toggleLike() {
-    if (likeBusy) return;
-    likeBusy = true;
-    const before = { ...stats };
-    const wantLiked = !stats.liked_by_me;
-    stats.liked_by_me = wantLiked;
-    stats.like_count = Math.max(0, stats.like_count + (wantLiked ? 1 : -1));
+  function clap(btn: HTMLButtonElement) {
+    if (!clapsReady) return;
+    if (stats.my_claps >= MAX_CLAPS) {
+      likeError(`That's the most claps one reader can give (${MAX_CLAPS}). Thank you!`);
+      return;
+    }
+    stats.my_claps += 1;
+    stats.clap_count += 1;
     renderLike();
+    btn.classList.remove('pe-clapped');
+    void btn.offsetWidth; // restart the little pop animation
+    btn.classList.add('pe-clapped');
+    clearTimeout(clapTimer);
+    clapTimer = setTimeout(saveClaps, CLAP_SAVE_DELAY_MS);
+  }
+
+  /** Saves stats.my_claps. Taps that arrive meanwhile are saved by the next run. */
+  async function saveClaps() {
+    clapTimer = undefined;
+    if (clapBusy) {
+      clapTimer = setTimeout(saveClaps, CLAP_SAVE_DELAY_MS);
+      return;
+    }
+    const target = stats.my_claps;
+    if (target <= savedClaps) return;
+    clapBusy = true;
     try {
       session = await ensureSession();
-      if (wantLiked) {
+      const row = `likes?post_slug=eq.${encodeURIComponent(slug!)}`;
+      const patch = () => sb.rest(row, { method: 'PATCH', body: { claps: target }, prefer: 'return=minimal', auth: 'required' });
+      if (savedClaps === 0) {
         try {
-          await sb.rest('likes', { method: 'POST', body: { post_slug: slug }, prefer: 'return=minimal', auth: 'required' });
+          await sb.rest('likes', { method: 'POST', body: { post_slug: slug, claps: target }, prefer: 'return=minimal', auth: 'required' });
         } catch (e) {
-          if ((e as SbError).code !== '23505') throw e; // already liked: fine
+          if ((e as SbError).code !== '23505') throw e; // clapped before in another tab
+          await patch();
         }
       } else {
-        await sb.rest(`likes?post_slug=eq.${encodeURIComponent(slug!)}`, { method: 'DELETE', auth: 'required' });
+        await patch();
       }
-      await loadStats();
-      renderLike();
+      savedClaps = target;
+      if (!clapTimer) {
+        await loadStats();
+        renderLike();
+      }
     } catch (e) {
-      stats = before;
+      // Drop the taps that were not saved and show the server's numbers.
+      clearTimeout(clapTimer);
+      clapTimer = undefined;
+      const unsaved = Math.max(0, stats.my_claps - savedClaps);
+      stats.my_claps -= unsaved;
+      stats.clap_count = Math.max(0, stats.clap_count - unsaved);
       renderLike();
-      likeError(e instanceof Error && e.message === 'turnstile' ? 'Could not verify you are human, please try again.' : 'Could not save your like, please try again.');
+      const err = e as SbError;
+      likeError(
+        e instanceof Error && e.message === 'turnstile'
+          ? 'Could not verify you are human, please try again.'
+          : err?.code === 'P0001' && err.message
+            ? err.message
+            : 'Could not save your claps, please try again.',
+      );
     } finally {
-      likeBusy = false;
+      clapBusy = false;
     }
   }
 
-  likeBtns.forEach((btn) => btn.addEventListener('click', toggleLike));
+  async function undoClaps() {
+    if (clapBusy || stats.my_claps === 0) return;
+    clearTimeout(clapTimer);
+    clapTimer = undefined;
+    const before = { ...stats };
+    const unsaved = stats.my_claps - savedClaps;
+    stats.clap_count = Math.max(0, stats.clap_count - stats.my_claps);
+    stats.my_claps = 0;
+    renderLike();
+    if (savedClaps === 0) return; // nothing reached the server yet
+    clapBusy = true;
+    try {
+      await sb.rest(`likes?post_slug=eq.${encodeURIComponent(slug!)}`, { method: 'DELETE', auth: 'required' });
+      savedClaps = 0;
+      await loadStats();
+      renderLike();
+    } catch {
+      stats = { ...before, my_claps: before.my_claps - unsaved, clap_count: before.clap_count - unsaved };
+      renderLike();
+      likeError('Could not undo your claps, please try again.');
+    } finally {
+      clapBusy = false;
+    }
+  }
+
+  likeBtns.forEach((btn) => btn.addEventListener('click', () => clap(btn)));
+  undoBtns.forEach((btn) => btn.addEventListener('click', undoClaps));
+  // Save taps that are still waiting if the reader leaves the page.
+  addEventListener('pagehide', () => {
+    if (clapTimer) {
+      clearTimeout(clapTimer);
+      void saveClaps();
+    }
+  });
 
   // ── comments list ──
 
