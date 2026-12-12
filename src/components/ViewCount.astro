@@ -1,0 +1,32 @@
+---
+// Eye icon + compact view count ("👁 1.2K"), with the exact count as a
+// tooltip and for screen readers. Renders nothing when the post has no views.
+// Inherits font size and colour from the meta row it sits in.
+import { getViews, compactCount, viewsLabel } from '../lib/post-views';
+
+interface Props {
+  slug?: string;
+  /** Text before the icon, e.g. a "·" separator. */
+  separator?: boolean;
+}
+
+const { slug, separator = true } = Astro.props;
+const n = getViews(slug);
+---
+
+{n > 0 && (
+  <span class="view-count" title={viewsLabel(n)}>
+    {separator && <span class="meta-sep" aria-hidden="true">·</span>}
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+    <span aria-hidden="true">{compactCount(n)}</span>
+    <span class="sr-only">{viewsLabel(n)}</span>
+  </span>
+)}
+
+<style is:global>
+  .view-count { display: inline-flex; align-items: center; gap: 0.3rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .view-count svg { flex-shrink: 0; }
+</style>
