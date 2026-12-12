@@ -254,8 +254,6 @@ export async function mountEngagement(root: HTMLElement): Promise<void> {
       btn.setAttribute('aria-label', `Clap for this post. ${stats.clap_count} claps${mine ? `, ${mine} from you` : ''}`);
       const count = btn.querySelector('[data-pe-like-count]');
       if (count) count.textContent = String(stats.clap_count);
-      const yours = btn.querySelector<HTMLElement>('[data-pe-clap-mine]');
-      if (yours) yours.textContent = mine > 0 ? `+${mine}` : '';
     }
     for (const u of undoBtns) u.hidden = !clapsReady || mine === 0;
     for (const link of commentLinks) {

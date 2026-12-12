@@ -10,6 +10,8 @@
 //
 // The client code is a deferred module script, so it loads alongside the page
 // and never blocks rendering.
+import ClapIcon from './ClapIcon.astro';
+
 interface Props {
   part: 'top' | 'like' | 'comments';
   slug?: string;
@@ -32,18 +34,9 @@ const enabled = Boolean(url && key && /^https:\/\//.test(url ?? ''));
       data-pe-like
       data-pe-pending
     >
-      <svg class="pe-clap" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-        <g transform="translate(4.5 4.5) scale(0.8)">
-          <path d="M18 11V6a2 2 0 0 0-4 0" />
-          <path d="M14 10V4a2 2 0 0 0-4 0v2" />
-          <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
-          <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.83L7 15" />
-        </g>
-        <path class="pe-burst" d="M5 4.5 3.5 3M8 3V1M2.5 7.5H1" />
-      </svg>
-      <span class="sr-only">Clap</span>
+      <ClapIcon size={16} class="pe-clap" />
+      <span class="pe-clap-word">Clap</span>
       <span class="pe-like-count" data-pe-like-count></span>
-      <span class="pe-clap-mine" data-pe-clap-mine aria-hidden="true"></span>
     </button>
     <button type="button" class="pe-undo" data-pe-undo hidden>Undo claps</button>
     {part === 'top' && (
@@ -104,19 +97,15 @@ const enabled = Boolean(url && key && /^https:\/\//.test(url ?? ''));
   }
   .pe-like-msg { font-size: 0.78rem; color: #dc2626; }
   .pe-like-msg:empty { display: none; }
-  .pe-like .pe-clap { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .pe-like .pe-clap g { stroke-width: 2.4; }
-  .pe-like .pe-burst { opacity: 0.55; }
-  .pe-like[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); }
-  .pe-like[aria-pressed='true'] .pe-clap g { fill: currentColor; fill-opacity: 0.2; }
-  .pe-like[aria-pressed='true'] .pe-burst { opacity: 1; }
+  .pe-like { --clap-fill: var(--bg-subtle); }
+  .pe-like :global(.pe-clap) { display: block; flex-shrink: 0; }
+  .pe-like[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); --clap-fill: color-mix(in srgb, var(--accent) 18%, var(--bg-subtle)); }
+  .pe-clap-word { font-weight: 500; }
   .pe-like-count { min-width: 1ch; font-variant-numeric: tabular-nums; }
-  .pe-clap-mine { font-size: 0.72rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .pe-clap-mine:empty { display: none; }
   .pe-like { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-  .pe-like.pe-clapped .pe-clap { animation: pe-pop 0.3s ease-out; }
+  .pe-like.pe-clapped :global(.pe-clap) { animation: pe-pop 0.3s ease-out; }
   @keyframes pe-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
-  @media (prefers-reduced-motion: reduce) { .pe-like.pe-clapped .pe-clap { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .pe-like.pe-clapped :global(.pe-clap) { animation: none; } }
   .pe-undo { background: none; border: 0; padding: 0; cursor: pointer; font-size: 0.78rem; color: var(--fg-muted); text-decoration: underline; text-underline-offset: 2px; }
   .pe-undo:hover { color: var(--accent); }
   .pe-undo[hidden] { display: none; }
