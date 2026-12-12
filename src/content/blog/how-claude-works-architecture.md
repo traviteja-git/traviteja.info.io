@@ -138,7 +138,7 @@ with client.messages.stream(
     max_tokens=1024,
     messages=[{"role": "user", "content": "Explain Airflow sensors"}]
 ) as stream:
-    for text in stream.text_stream():
+    for text in stream.text_stream:
         print(text, end="", flush=True)  # prints token by token
 ```
 
