@@ -7,8 +7,8 @@
 //   <PostEngagement part="like" />                  inside the share bar
 //   <PostEngagement part="comments" slug={slug} />  after the share bar
 //
-// The client code is fetched after the page has loaded (the top like button is
-// visible straight away), never on the critical path.
+// The client code is a deferred module script, so it loads alongside the page
+// and never blocks rendering.
 interface Props {
   part: 'top' | 'like' | 'comments';
   slug?: string;
@@ -72,42 +72,13 @@ const enabled = Boolean(url && key && /^https:\/\//.test(url ?? ''));
 )}
 
 <script>
-  // Tiny loader. With a like button under the title, start once the page has
-  // loaded and the browser is idle. Otherwise start near the end of the post.
-  // Returning from Google sign-in or a #comments link starts at once.
+  // Starts as soon as this module runs. The page loads it deferred, in
+  // parallel with the HTML, so the counts and comments are fetched without
+  // waiting for images, fonts or analytics to finish loading.
+  import { mountEngagement } from '../scripts/post-engagement';
+
   const root = document.getElementById('comments');
-  if (root?.dataset.url) {
-    let started = false;
-    const start = () => {
-      if (started) return;
-      started = true;
-      import('../scripts/post-engagement').then((m) => m.mountEngagement(root));
-    };
-    const q = new URLSearchParams(location.search);
-    const h = new URLSearchParams(location.hash.slice(1));
-    const idle = (fn: () => void) =>
-      'requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300);
-    if (q.has('code') || q.has('error_description') || h.has('error_description') || location.hash === '#comments') {
-      start();
-    } else if (document.querySelector('.pe-top')) {
-      if (document.readyState === 'complete') idle(start);
-      else window.addEventListener('load', () => idle(start), { once: true });
-    } else if ('IntersectionObserver' in window) {
-      const target = document.querySelector('[data-pe-like]') ?? root;
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            io.disconnect();
-            start();
-          }
-        },
-        { rootMargin: '600px 0px' },
-      );
-      io.observe(target);
-    } else {
-      start();
-    }
-  }
+  if (root?.dataset.url) mountEngagement(root);
 </script>
 
 <style is:global>

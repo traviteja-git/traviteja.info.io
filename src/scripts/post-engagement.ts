@@ -1,6 +1,6 @@
-// Like button + comments for a blog post. Loaded on demand by
-// PostEngagement.astro (when the reader scrolls near the end of the post, or
-// returns from Google sign-in), never on the critical path.
+// Thumbs-up (like) button + comments for a blog post. Started by
+// PostEngagement.astro's deferred module script as soon as the page parses;
+// it never blocks rendering.
 import { SupabaseLite, type SbError, type SbSession } from './supabase-lite';
 
 interface Stats {
@@ -159,24 +159,51 @@ export async function mountEngagement(root: HTMLElement): Promise<void> {
 
   // ── data ──
 
-  async function loadStats() {
-    const rows = await sb.rest<Stats[]>(`rpc/get_post_stats?p_slug=${encodeURIComponent(slug!)}`);
+  // `asReader` reads what every visitor sees, without the session. It needs no
+  // token refresh and no CORS preflight, so it is the fast first paint.
+  async function loadStats(asReader = false) {
+    const path = `rpc/get_post_stats?p_slug=${encodeURIComponent(slug!)}`;
+    const rows = asReader ? await sb.publicGet<Stats[]>(path) : await sb.rest<Stats[]>(path);
     stats = rows?.[0] ?? { like_count: 0, comment_count: 0, liked_by_me: false };
   }
 
-  async function loadFeed() {
-    feed = await sb.rest<FeedRow[]>(
+  async function loadFeed(asReader = false) {
+    const path =
       `comment_feed?post_slug=eq.${encodeURIComponent(slug!)}` +
-        `&select=id,post_slug,parent_id,body,status,created_at,edited_at,user_id,display_name,avatar_url` +
-        `&order=created_at.asc&limit=500`,
-    );
+      `&select=id,post_slug,parent_id,body,status,created_at,edited_at,user_id,display_name,avatar_url` +
+      `&order=created_at.asc&limit=500`;
+    feed = asReader ? await sb.publicGet<FeedRow[]>(path) : await sb.rest<FeedRow[]>(path);
+  }
+
+  function renderAll() {
+    renderLike();
+    renderList();
+    renderForm();
   }
 
   async function refresh() {
-    session = await sb.getSession();
-    await Promise.all([loadStats(), loadFeed()]);
+    const stored = sb.peekSession();
+    const valid = !!stored?.access_token && stored.expires_at - 60 > Date.now() / 1000;
+    if (valid) {
+      // Signed in with a live token: one round of requests as that user.
+      session = stored;
+      await Promise.all([loadStats(), loadFeed()]);
+      renderAll();
+      return;
+    }
+    // Signed out, or the token expired (it lasts an hour). Show the counts and
+    // comments straight away, and refresh the token alongside.
+    const sessionP = stored ? sb.getSession() : Promise.resolve(null);
+    await Promise.all([loadStats(true), loadFeed(true)]);
     renderLike();
     renderList();
+    session = await sessionP;
+    if (session) {
+      // Now fetch again as the user, for their own like and pending comments.
+      await Promise.all([loadStats(), loadFeed()]);
+      renderLike();
+      renderList();
+    }
     renderForm();
   }
 
