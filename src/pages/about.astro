@@ -202,6 +202,12 @@ const achievements = [
     logo: '/images/logos/airflow_champion.png',
   },
   {
+    title: 'Hackathon Mentor — Beyond the DAG',
+    subtitle: 'Astronomer Champion mentor for Astronomer\'s first Apache Airflow hackathon (2026), holding office hours for teams building on Airflow 3.1+.',
+    logo: '/images/logos/airflow_astro.png',
+    href: 'https://www.astronomer.io/events/beyond-the-dag-data-engineering-hackathon-2026/',
+  },
+  {
     title: 'Google Skill Badges',
     subtitle: 'Multiple Skill Badges, Arcade Points and Google SWAG via Cloud Skills Boost.',
     logo: '/images/logos/gcp_skillboost.png',
@@ -589,7 +595,7 @@ const education = [
       Achievements
     </h2>
     <div class="grid sm:grid-cols-2 gap-4 fade-in-group">
-      {achievements.map(item => (
+      {achievements.map((item: { title: string; subtitle: string; logo: string; href?: string }) => (
         <div style="border:1px solid var(--border); border-radius:10px; padding:1rem 1.25rem; background:var(--bg-subtle); display:flex; align-items:flex-start; gap:0.875rem;">
           <img
             src={item.logo}
@@ -599,7 +605,11 @@ const education = [
             style="border-radius:8px; object-fit:contain; flex-shrink:0;"
           />
           <div>
-            <p style="color:var(--fg); font-size:0.875rem; font-weight:600; margin:0 0 0.25rem;">{item.title}</p>
+            <p style="color:var(--fg); font-size:0.875rem; font-weight:600; margin:0 0 0.25rem;">
+              {item.href ? (
+                <a href={item.href} target="_blank" rel="noopener noreferrer" title={item.title} style="color:var(--fg); text-decoration:none;" class="hover:text-[var(--accent)] transition-colors">{item.title} ↗</a>
+              ) : item.title}
+            </p>
             <p style="color:var(--fg-muted); font-size:0.78rem; margin:0; line-height:1.4;">{item.subtitle}</p>
           </div>
         </div>
