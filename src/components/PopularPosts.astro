@@ -1,0 +1,101 @@
+---
+// "Popular this month": the most-read posts of the last 30 days, from Google
+// Analytics (see src/lib/site-stats.ts). Renders nothing until there are at
+// least three posts with views, so local builds show nothing.
+//
+//   <PopularPosts />                 numbered list (home page)
+//   <PopularPosts variant="cards" /> three small cards (blog list)
+import { getCollection } from 'astro:content';
+import { popularThisMonth } from '../lib/site-stats';
+import { compactCount, viewsLabel } from '../lib/post-views';
+
+interface Props {
+  variant?: 'list' | 'cards';
+  class?: string;
+}
+
+const { variant = 'list', class: className = '' } = Astro.props;
+
+const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+const bySlug = new Map(posts.map((p) => [p.slug, p]));
+
+const items = popularThisMonth(variant === 'cards' ? 3 : 5)
+  .map((p) => {
+    const post = bySlug.get(p.slug);
+    if (!post) return null;
+    return {
+      slug: p.slug,
+      title: post.data.title,
+      views: p.views,
+      minutes: Math.ceil(post.body.split(/\s+/).length / 200),
+    };
+  })
+  .filter((p): p is NonNullable<typeof p> => p !== null);
+---
+
+{items.length >= 3 && variant === 'list' && (
+  <section class:list={["popular-box", className]} aria-labelledby="popular-heading">
+    <div class="popular-head">
+      <h2 id="popular-heading">Popular this month</h2>
+      <span>Most read in the last 30 days</span>
+    </div>
+    <ol class="popular-list">
+      {items.map((p, i) => (
+        <li>
+          <span class="popular-rank" aria-hidden="true">{i + 1}</span>
+          <div style="flex:1; min-width:0;">
+            <a href={`/blog/${p.slug}/`} class="popular-title hover:text-[var(--accent)] transition-colors">{p.title}</a>
+            <div class="popular-meta">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span title={viewsLabel(p.views)}>{compactCount(p.views)} views this month</span>
+              <span aria-hidden="true">·</span>
+              <span>{p.minutes} min read</span>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+{items.length >= 3 && variant === 'cards' && (
+  <section class:list={["popular-cards-wrap", className]} aria-labelledby="popular-cards-heading">
+    <div class="popular-head">
+      <h2 id="popular-cards-heading" style="font-size:1rem;">Popular this month</h2>
+      <span>Last 30 days</span>
+    </div>
+    <div class="popular-cards">
+      {items.map((p, i) => (
+        <a href={`/blog/${p.slug}/`} class="popular-card hover:border-[var(--accent)] transition-colors">
+          <span class="popular-card-rank">#{i + 1}</span>
+          <span class="popular-card-title">{p.title}</span>
+          <span class="popular-card-views" title={viewsLabel(p.views)}>{compactCount(p.views)} views</span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .popular-box { border: 1px solid var(--border); border-radius: 12px; background: var(--bg-subtle); padding: 1.25rem 1.5rem; }
+  .popular-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+  .popular-head h2 { color: var(--fg); font-size: 1.1rem; font-weight: 600; margin: 0; }
+  .popular-head span { color: var(--fg-muted); font-size: 0.8rem; }
+  .popular-list { list-style: none; margin: 0; padding: 0; }
+  .popular-list li { display: flex; gap: 1rem; align-items: baseline; padding: 0.85rem 0; border-bottom: 1px solid var(--border); }
+  .popular-list li:last-child { border-bottom: 0; padding-bottom: 0.25rem; }
+  .popular-rank { width: 1.5rem; flex-shrink: 0; font-size: 1.3rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .popular-title { color: var(--fg); font-size: 1rem; font-weight: 600; line-height: 1.4; text-decoration: none; }
+  .popular-meta { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; color: var(--fg-muted); font-size: 0.8rem; margin-top: 0.15rem; }
+
+  .popular-cards-wrap { margin-bottom: 1.75rem; }
+  .popular-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  @media (max-width: 640px) { .popular-cards { grid-template-columns: minmax(0, 1fr); } }
+  .popular-card { display: flex; flex-direction: column; gap: 0.4rem; border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; background: var(--bg-subtle); text-decoration: none; }
+  .popular-card-rank { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+  .popular-card-title { color: var(--fg); font-size: 0.92rem; font-weight: 600; line-height: 1.35; }
+  .popular-card-views { color: var(--fg-muted); font-size: 0.8rem; margin-top: auto; }
+</style>

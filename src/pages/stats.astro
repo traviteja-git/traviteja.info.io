@@ -1,0 +1,172 @@
+---
+// Public reader stats, from Google Analytics (src/data/site-stats.json,
+// refreshed on each deploy). Totals only: no cities, no referring sites,
+// and any country or channel row under 20 views or 1% is left out.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { siteStats, hasStats, fullCount, popularThisMonth } from '../lib/site-stats';
+
+const { totals, months, countries, channels } = siteStats;
+
+const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+const titleBySlug = new Map(posts.map((p) => [p.slug, p.data.title]));
+const popular = popularThisMonth(5)
+  .map((p) => ({ ...p, title: titleBySlug.get(p.slug) }))
+  .filter((p) => p.title);
+
+const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const maxMonth = Math.max(1, ...months.map((m) => m.views));
+const bars = months.map((m) => ({
+  label: monthNames[Number(m.month.slice(5)) - 1] ?? m.month,
+  views: m.views,
+  pct: Math.round((m.views / maxMonth) * 100),
+}));
+
+const updated = siteStats.updated
+  ? new Date(siteStats.updated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' })
+  : null;
+
+const change =
+  totals.lastYear >= 100 ? Math.round(((totals.thisYear - totals.lastYear) / totals.lastYear) * 100) : null;
+
+const figures = [
+  { label: `Views in ${totals.year}`, value: fullCount(totals.thisYear) },
+  { label: `Readers in ${totals.year}`, value: fullCount(totals.readersThisYear) },
+  { label: 'Countries this year', value: fullCount(countries.count) },
+  { label: 'Views all time', value: fullCount(totals.allTime) },
+];
+---
+
+<BaseLayout
+  title="Reader Stats — Raviteja Tholupunoori"
+  description="How many people read traviteja.com: views by month, where readers come from and the most read posts, from Google Analytics totals."
+>
+  <header class="mb-10">
+    <h1 style="color:var(--fg); font-size:2rem; font-weight:700; margin:0 0 0.5rem;">Reader stats</h1>
+    <p style="color:var(--fg-muted); font-size:0.95rem; line-height:1.7; margin:0; max-width:42rem;">
+      Who reads this blog, in totals only. The numbers come from Google Analytics and refresh every day.
+      {updated && <> Last updated {updated}.</>}
+    </p>
+  </header>
+
+  {!hasStats && (
+    <p style="color:var(--fg-muted); font-size:0.95rem; border:1px solid var(--border); border-radius:10px; padding:1.25rem 1.5rem; background:var(--bg-subtle);">
+      The numbers will show here once there's enough reading data for the year.
+    </p>
+  )}
+
+  {hasStats && (
+    <div class="flex flex-col gap-12">
+      <section aria-label="This year at a glance">
+        <div class="stat-grid">
+          {figures.map((f) => (
+            <div class="stat-tile">
+              <span class="stat-value">{f.value}</span>
+              <span class="stat-label">{f.label}</span>
+            </div>
+          ))}
+        </div>
+        {change !== null && (
+          <p style="color:var(--fg-muted); font-size:0.85rem; margin:0.75rem 0 0;">
+            {change >= 0 ? `Up ${change}%` : `Down ${Math.abs(change)}%`} on {fullCount(totals.lastYear)} views in {totals.year - 1}.
+          </p>
+        )}
+      </section>
+
+      {bars.length > 0 && (
+        <section aria-labelledby="months-heading">
+          <h2 id="months-heading" class="stat-h2">Views by month, {totals.year}</h2>
+          <div class="month-chart" role="img" aria-label={bars.map((b) => `${b.label}: ${fullCount(b.views)} views`).join(', ')}>
+            {bars.map((b) => (
+              <div class="month-col" title={`${b.label}: ${fullCount(b.views)} views`}>
+                <span class="month-value">{b.views > 0 ? fullCount(b.views) : ''}</span>
+                <div class="month-track"><div class="month-bar" style={`height:${b.pct}%`}></div></div>
+                <span class="month-label">{b.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {popular.length > 0 && (
+        <section aria-labelledby="popular-stats-heading">
+          <h2 id="popular-stats-heading" class="stat-h2">Most read, last 30 days</h2>
+          <ol class="share-list">
+            {popular.map((p, i) => (
+              <li>
+                <span class="share-name"><span style="color:var(--accent); font-weight:700; margin-right:0.6rem;">{i + 1}</span><a href={`/blog/${p.slug}/`} style="color:var(--fg);" class="hover:text-[var(--accent)] transition-colors">{p.title}</a></span>
+                <span class="share-value">{fullCount(p.views)}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {(countries.top.length > 0 || channels.length > 0) && (
+        <div class="two-col">
+          {countries.top.length > 0 && (
+            <section aria-labelledby="countries-heading">
+              <h2 id="countries-heading" class="stat-h2">Top countries, {totals.year}</h2>
+              <ul class="share-list">
+                {countries.top.map((c) => (
+                  <li>
+                    <span class="share-name">{c.name}</span>
+                    <span class="share-value">{c.share}%</span>
+                    <div class="share-track"><div class="share-bar" style={`width:${c.share}%`}></div></div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {channels.length > 0 && (
+            <section aria-labelledby="channels-heading">
+              <h2 id="channels-heading" class="stat-h2">How readers find the blog</h2>
+              <ul class="share-list">
+                {channels.map((c) => (
+                  <li>
+                    <span class="share-name">{c.name}</span>
+                    <span class="share-value">{c.share}%</span>
+                    <div class="share-track"><div class="share-bar" style={`width:${c.share}%`}></div></div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+
+      <p style="color:var(--fg-muted); font-size:0.85rem; line-height:1.7; margin:0; max-width:42rem;">
+        These are totals from Google Analytics. Nothing here identifies a reader: there are no cities or referring sites,
+        and any country or source with fewer than 20 views or under 1% is left out. Shares are of this year's views.
+        More in the <a href="/privacy/" style="color:var(--accent);">privacy policy</a>.
+      </p>
+    </div>
+  )}
+</BaseLayout>
+
+<style>
+  .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+  @media (max-width: 640px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat-tile { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-subtle); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+  .stat-value { color: var(--fg); font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .stat-label { color: var(--fg-muted); font-size: 0.8rem; }
+  .stat-h2 { color: var(--fg); font-size: 1.05rem; font-weight: 600; margin: 0 0 1rem; }
+
+  .month-chart { display: flex; align-items: flex-end; gap: 0.4rem; height: 200px; }
+  .month-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+  .month-value { color: var(--fg-muted); font-size: 0.65rem; font-variant-numeric: tabular-nums; white-space: nowrap; min-height: 1em; }
+  .month-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+  .month-bar { width: 100%; min-height: 2px; background: var(--accent); border-radius: 4px 4px 0 0; }
+  .month-label { color: var(--fg-muted); font-size: 0.72rem; }
+  @media (max-width: 640px) { .month-value { display: none; } }
+
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: minmax(0, 1fr); gap: 3rem; } }
+  .share-list { list-style: none; margin: 0; padding: 0; }
+  .share-list li { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  .share-list li:last-child { border-bottom: 0; }
+  .share-name { color: var(--fg); min-width: 0; }
+  .share-value { color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+  .share-track { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--bg-subtle); overflow: hidden; }
+  .share-bar { height: 100%; background: var(--accent); border-radius: 3px; }
+</style>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogCard from '../../components/BlogCard.astro';
+import PopularPosts from '../../components/PopularPosts.astro';
 import SupabasePreconnect from '../../components/SupabasePreconnect.astro';
 import { getCollection } from 'astro:content';
 import { guides } from '../../data/guides';
@@ -57,6 +58,9 @@ const grouped = topics.map(topic => ({
       <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
     </svg>
   </div>
+
+  <!-- Popular this month (hidden while searching, and until Google Analytics data is in) -->
+  <div id="popular-strip"><PopularPosts variant="cards" /></div>
 
   <!-- Topic tabs -->
   <div id="topic-tabs" class="flex flex-wrap gap-2 mb-8">
@@ -177,6 +181,7 @@ const grouped = topics.map(topic => ({
   const noResults = document.getElementById('no-results');
   const topicCards = document.querySelectorAll('.post-card-topic');
   const recentSection = document.getElementById('recent-section');
+  const popularStrip = document.getElementById('popular-strip');
 
   let activeTopic = 'all';
 
@@ -202,10 +207,12 @@ const grouped = topics.map(topic => ({
       groupedView.style.display = '';
       topicView.style.display = 'none';
       recentSection.style.display = '';
+      if (popularStrip) popularStrip.style.display = '';
     } else {
       groupedView.style.display = 'none';
       topicView.style.display = '';
       recentSection.style.display = 'none';
+      if (popularStrip) popularStrip.style.display = 'none';
       topicCards.forEach(card => {
         const cardTopics = card.dataset.topic?.split(' ') ?? [];
         card.style.display = cardTopics.includes(topic) ? '' : 'none';
@@ -226,6 +233,7 @@ const grouped = topics.map(topic => ({
     groupedView.style.display = 'none';
     topicView.style.display = 'none';
     recentSection.style.display = 'none';
+    if (popularStrip) popularStrip.style.display = 'none';
     searchResults.style.display = '';
 
     const matches = searchIndex.filter(
