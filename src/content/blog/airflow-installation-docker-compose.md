@@ -245,5 +245,7 @@ podman compose down
 
 ## References
 
+- [Apache Airflow Architecture Simplified](/blog/airflow-architecture-simplified/): what each of these services does
+- [Solving Data Pipeline Challenges with Apache Airflow](/blog/solving-data-pipeline-challenges-with-airflow/): a real project built on Airflow
 - Airflow Documentation — [https://airflow.apache.org/docs/](https://airflow.apache.org/docs/)
 - Git Repo — [Link](https://github.com/raviteja10096/Airflow/blob/main/Airflow_using_Docker/README.md)

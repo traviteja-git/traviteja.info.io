@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogCard from '../../components/BlogCard.astro';
 import SupabasePreconnect from '../../components/SupabasePreconnect.astro';
 import { getCollection } from 'astro:content';
+import { guides } from '../../data/guides';
 
 const posts = (await getCollection('blog'))
   .filter(p => !p.data.draft)
@@ -34,6 +35,12 @@ const grouped = topics.map(topic => ({
     <h1 style="color:var(--fg); font-size:2rem; font-weight:700; margin:0 0 0.75rem;">Blog</h1>
     <p style="color:var(--fg-muted); font-size:1rem; margin:0;">
       Articles on Apache Airflow, AI agents, workflow orchestration, and modern data engineering on GCP, AWS and Azure.
+    </p>
+    <p style="color:var(--fg-muted); font-size:0.9rem; margin:0.75rem 0 0;">
+      New here? Start with a reading guide:
+      {guides.map((g, i) => (
+        <>{i > 0 && ' · '}<a href={`/guides/${g.id}/`} title={g.title} style="color:var(--accent);" class="hover:opacity-70 transition-opacity">{g.shortTitle}</a></>
+      ))}
     </p>
   </header>
 

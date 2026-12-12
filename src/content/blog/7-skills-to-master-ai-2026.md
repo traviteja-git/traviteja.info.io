@@ -130,3 +130,7 @@ These seven aren't tricks. They're habits. And like most habits, the gap between
 Pick one. Run it for two weeks. Then add the next.
 
 That's the only trade that matters.
+
+---
+
+*If you want to go deeper on the conversation skill, [Claude 101](/blog/claude-101-how-to-get-good-answers/) breaks a good request into four parts. For where these habits are heading, [From Prompt Engineering to Orchestrating AI Agents](/blog/prompt-engineering-to-agent-orchestration/) traces the bigger shift.*

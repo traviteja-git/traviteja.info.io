@@ -13,7 +13,7 @@ draft: false
 
 Back in 2019, I started working on a project to build a customer data platform (CDP) for a client. This involved processing massive amounts of data through various microservices. Initially, we used [Talend](https://www.talend.com/), an ETL tool, but managing it became cumbersome. Even minor changes to the pipeline or data schema required rebuilding and redeploying the entire Talend job.
 
-This led me to explore alternatives, and that's when I came across [Apache Airflow](https://airflow.apache.org/). I dug into how it worked and became convinced that it was a better solution for our needs. I presented my findings to my team, and they agreed. That's how my journey with Airflow began!
+This led me to explore alternatives, and that's when I came across [Apache Airflow](https://airflow.apache.org/). I dug into how it worked and became convinced that it was a better solution for our needs. I presented my findings to my team, and they agreed. That's how my journey with Airflow began! I wrote up that project in [Solving Data Pipeline Challenges with Apache Airflow](/blog/solving-data-pipeline-challenges-with-airflow/).
 
 Using Airflow I built cloud-agnostic solutions and deployed them in Azure Kubernetes Service (AKS) and Google Kubernetes Engine (GKE) — both Standard and AutoPilot clusters — and I'm currently working on AWS. This gave me excellent exposure to Airflow and to the infrastructure required for its different components.
 

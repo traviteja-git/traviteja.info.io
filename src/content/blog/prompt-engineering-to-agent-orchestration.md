@@ -108,4 +108,4 @@ Whatever comes next will probably happen faster.
 
 ---
 
-*If you're curious about where to start with agents or MCP, the best move is to just pick one thing you do manually and try delegating it. The learning curve is shorter than it looks — and the compounding is real.*
+*If you're curious about where to start with agents or MCP, the best move is to just pick one thing you do manually and try delegating it. The learning curve is shorter than it looks — and the compounding is real. If Claude Code is your tool, [subagents](/blog/claude-code-subagents/) are an easy first step into running agents in parallel, and the [architecture deep dive](/blog/how-claude-works-architecture/) explains the tool-use loop every agent is built on.*

@@ -77,3 +77,5 @@ If you're evaluating Airflow for a small team with straightforward scheduling ne
 It's been almost 4–5 years since I started working on Airflow — from writing simple tasks to deploying it across GCP, Azure, and AWS. It's been an amazing journey. Once you master this tool, it will be a game-changer for your data workflows.
 
 Airflow is definitely worth exploring. My experience has been overwhelmingly positive, and it's become a critical tool for our data engineering and workflow orchestration.
+
+*New to Airflow? Start with [Apache Airflow Architecture Simplified](/blog/airflow-architecture-simplified/) for how the pieces fit, then [Airflow Installation Simplified](/blog/airflow-installation-docker-compose/) to run it locally with Docker Compose.*
