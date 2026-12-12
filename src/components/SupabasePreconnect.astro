@@ -1,0 +1,9 @@
+---
+// Opens the connection to Supabase early (DNS, TLS) on pages that read likes
+// or comments, so the first request doesn't pay for it. Renders nothing when
+// Supabase isn't configured. Use with slot="head".
+const url = import.meta.env.PUBLIC_SUPABASE_URL as string | undefined;
+const origin = url && /^https:\/\//.test(url) ? new URL(url).origin : undefined;
+---
+
+{origin && <link rel="preconnect" href={origin} crossorigin="anonymous" />}

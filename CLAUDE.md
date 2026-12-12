@@ -144,8 +144,10 @@ Existing diagrams in `public/diagrams/` for reference:
 
 ## Likes and Comments (Supabase)
 
-- `src/components/PostEngagement.astro` renders the like button (share bar) and comments section in `BlogLayout.astro`. It renders nothing unless `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set at build time (GitHub Actions variables; see `.env.example` for local dev).
-- Client code in `src/scripts/` (`supabase-lite.ts`, `post-engagement.ts`) is loaded on demand. It uses plain `fetch`, not `@supabase/supabase-js`, to avoid a new dependency.
+- `src/components/PostEngagement.astro` renders the thumbs-up (like) button (under the title and in the share bar) and the comments section in `BlogLayout.astro`. It renders nothing unless `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set at build time (GitHub Actions variables; see `.env.example` for local dev).
+- Client code in `src/scripts/` (`supabase-lite.ts`, `post-engagement.ts`) loads as a deferred module and starts at once. It uses plain `fetch`, not `@supabase/supabase-js`, to avoid a new dependency.
+- Reads that every visitor sees (counts, approved comments) go through `publicGet`, with the publishable key in the query string and no custom headers, so the browser skips the CORS preflight. Signed-out readers and readers with an expired token get these first; the token refresh runs alongside.
+- `BlogCard.astro` shows each post's like count after the date (hidden at 0), fetched for all listed cards in one `posts` query. `SupabasePreconnect.astro` (in `slot="head"`) opens the Supabase connection early on post and list pages.
 - Database schema, Row Level Security and triggers: `supabase/migrations/`. Security relies entirely on RLS, so never ship the secret key in the site.
 - `.github/workflows/supabase-maintenance.yml` adds new post slugs to the `posts` table and pings the project weekly so the free tier doesn't pause.
 

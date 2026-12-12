@@ -243,6 +243,19 @@ export class SupabaseLite {
   // ── REST ─────────────────────────────────────────────────────────────────
 
   /**
+   * A signed-out read with the publishable key in the query string and no
+   * custom headers. That makes it a "simple" cross-origin request, so the
+   * browser skips the CORS preflight and saves a round trip to Supabase.
+   * Only for data every reader sees (counts, approved comments).
+   */
+  async publicGet<T = unknown>(path: string): Promise<T> {
+    const sep = path.includes('?') ? '&' : '?';
+    const res = await fetch(`${this.url}/rest/v1/${path}${sep}apikey=${encodeURIComponent(this.key)}`);
+    if (!res.ok) throw await toError(res);
+    return (await res.json()) as T;
+  }
+
+  /**
    * Calls PostgREST. Sends the user's token when there is a session; otherwise
    * only the publishable key (the gateway treats that as the anon role).
    */

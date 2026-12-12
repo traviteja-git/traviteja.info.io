@@ -27,6 +27,14 @@ const formatted = new Date(date).toLocaleDateString('en-US', { year: 'numeric', 
       </p>
       <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
         <time style="color:var(--fg-muted); font-size:0.8rem;" datetime={date}>{formatted}</time>
+        <span class="card-likes" data-like-slug={slug} hidden>
+          <span aria-hidden="true">·</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 10v12" />
+            <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+          </svg>
+          <span data-like-n></span><span class="sr-only"> likes</span>
+        </span>
         {tags.length > 0 && tags.slice(0, 3).map(tag => <span class="tag">{tag}</span>)}
       </div>
     </div>
@@ -48,3 +56,36 @@ const formatted = new Date(date).toLocaleDateString('en-US', { year: 'numeric', 
     )}
   </article>
 </a>
+
+<style is:global>
+  .card-likes { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--fg-muted); font-size: 0.8rem; margin-left: -0.35rem; }
+  .card-likes[hidden] { display: none; }
+</style>
+
+<script>
+  // Like counts for the listed posts, in one request. Posts with no likes keep
+  // the count hidden. Uses the publishable key in the query string, so the
+  // browser sends a simple request with no CORS preflight.
+  const url = import.meta.env.PUBLIC_SUPABASE_URL as string | undefined;
+  const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-like-slug]'));
+  const slugs = [...new Set(cards.map((el) => el.dataset.likeSlug ?? ''))].filter((s) => /^[a-z0-9-]{1,120}$/.test(s));
+  if (url && key && /^https:\/\//.test(url) && slugs.length) {
+    const query = `posts?select=slug,like_count&like_count=gt.0&slug=in.(${slugs.join(',')})`;
+    fetch(`${url}/rest/v1/${query}&apikey=${encodeURIComponent(key)}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows: { slug: string; like_count: number }[]) => {
+        const counts = new Map(rows.map((r) => [r.slug, r.like_count]));
+        for (const el of cards) {
+          const n = counts.get(el.dataset.likeSlug ?? '') ?? 0;
+          if (n <= 0) continue;
+          const label = el.querySelector('[data-like-n]');
+          if (label) label.textContent = String(n);
+          el.hidden = false;
+        }
+      })
+      .catch(() => {
+        /* counts are a nice-to-have; leave them hidden */
+      });
+  }
+</script>
