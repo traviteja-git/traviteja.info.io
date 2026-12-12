@@ -24,6 +24,14 @@ export function relativeTime(endYear: number | null): string {
   return years === 1 ? '1 year ago' : `${years} years ago`;
 }
 
+// Highlight rules used in this file:
+//  1. The description is the card's one-line headline (what + the biggest outcome).
+//  2. Highlights never repeat the description; they add the "how" and supporting results.
+//  3. Each bullet opens with a strong verb or the result, ends with impact where we have it.
+//  4. Each fact lives in ONE project (no duplicated security / address-standardization bullets).
+//  5. 2–3 bullets for early-career projects, 4–6 for recent ones.
+//  Lines marked CHECK need Ravi to confirm the number before publishing.
+
 export const projects: Project[] = [
   {
     title: "Banking & Sales Platform (RBC)",
@@ -33,11 +41,11 @@ export const projects: Project[] = [
     logo: "/images/logos/capgemini.png",
     endYear: 2018,
     tech: ["C#", "VB.Net", ".NET", "MVC", "TFS"],
-    description: "Web-based sales platform for a major financial institution to sell products to customers, with configurable multi-environment deployment.",
+    description: "Web-based sales platform used by a major Canadian bank to sell financial products to customers, with configurable multi-environment deployment.",
     highlights: [
-      "Assisted in development and maintenance of a web-based sales platform enabling a major financial institution to sell products to customers.",
-      "Developed and maintained an Application Launch Pad module for managing and refocusing application windows across the platform.",
-      "Created configurable environment-detection files to assign respective parameters across dev, staging, and production environments.",
+      "Built the Application Launch Pad module, which manages and refocuses application windows across the platform.",
+      "Replaced per-environment settings with environment-detection config files, so the same build deployed cleanly to dev, staging, and production.",
+      "Developed and maintained features across the C#/VB.NET MVC codebase as part of the Capgemini delivery team.",
     ],
   },
   {
@@ -48,12 +56,11 @@ export const projects: Project[] = [
     logo: "/images/logos/deloitte.png",
     endYear: 2019,
     tech: ["C#", ".NET Core", "MongoDB", "Docker", "TFS"],
-    description: "Re-engineered near real-time microservices from a legacy monolith — bulk processing dropped from 60+ hours to 2 minutes for 1M records.",
+    description: "Broke a legacy monolith into near real-time microservices, cutting bulk processing for 1M records from 60+ hours to 2 minutes.",
     highlights: [
-      "Re-engineered near real-time microservices for data cleaning, address standardization, identity resolution, and data governance from legacy monolithic systems.",
-      "Containerized all services using Docker for consistent and portable deployments across environments.",
-      "Improved data loading performance from 30 minutes → 1.3 minutes for 100K records.",
-      "Improved bulk processing performance from 60+ hours → 2 minutes for 1M records.",
+      "Split data cleaning, address standardization, identity resolution, and data governance out of the monolith into independent .NET Core services.",
+      "Cut data loading for 100K records from 30 minutes to 1.3 minutes.",
+      "Containerized every service with Docker so the same image ran identically in every environment.",
     ],
   },
   {
@@ -64,10 +71,10 @@ export const projects: Project[] = [
     logo: "/images/logos/deloitte.png",
     endYear: 2019,
     tech: ["C#", "MS SQL", ".NET Core", "SSIS"],
-    description: "Created SSIS packages to populate data from multiple data feeds into databases using advanced transformations.",
+    description: "Built the SSIS ETL layer that loads multiple customer-experience data feeds into SQL Server for HP's CX transformation program.",
     highlights: [
-      "Created SSIS packages populating data from multiple feeds using lookup, derived column, and conditional split transformations.",
-      "Developed custom SSIS script components using C# for complex data manipulation.",
+      "Cleaned and routed each feed before load using lookup, derived-column, and conditional-split transformations.",
+      "Wrote custom C# script components for transformations SSIS could not handle out of the box.",
     ],
   },
   {
@@ -78,12 +85,12 @@ export const projects: Project[] = [
     logo: "/images/logos/deloitte.png",
     endYear: 2020,
     tech: ["GCP", "PostgreSQL", "Talend", "Apache Airflow", "Python", "Docker", "Linux"],
-    description: "Built a configurable automation pipeline processing 400GB+ files daily, reducing processing time from 18–20 days to 2–3 days.",
+    description: "Built a configurable pipeline handling 400GB+ of partner files a day, cutting end-to-end processing from 18–20 days to 2–3 days.",
     highlights: [
-      "Built a configurable automation pipeline to process 400GB+ files (download, decrypt, unzip, cleanse, load to cloud storage), reducing processing time from 18–20 days to 2–3 days.",
-      "Orchestrated data curation jobs using Apache Airflow for business rule-based execution.",
-      "Proposed and implemented a performance optimisation that reduced a critical data feed runtime from 13+ hours to under 1 hour.",
-      "Developed multi-format data ingestion pipelines from cloud storage into relational and analytical databases.",
+      "Automated the full file lifecycle in one configurable pipeline: download, decrypt, unzip, cleanse, and load to cloud storage.",
+      "Proposed and shipped a fix that cut a critical data feed's runtime from 13+ hours to under 1 hour.",
+      "Orchestrated business-rule-driven data curation jobs in Apache Airflow.",
+      "Built multi-format ingestion from cloud storage into relational and analytical databases.",
     ],
   },
   {
@@ -94,12 +101,11 @@ export const projects: Project[] = [
     logo: "/images/logos/stri.png",
     endYear: 2020,
     tech: [".NET Core", "Java", "MSSQL", "SSIS", "Azure"],
-    description: "Developed an application enabling data flow through ERP systems to identify customers and generate appropriate output files.",
+    description: "Integration layer that moves XML and CSV data through client ERP systems to identify customers and generate the right output files.",
     highlights: [
-      "Developed an application enabling data flow through ERP systems to identify customers and generate appropriate output files.",
-      "Created configurable automation console apps, Windows applications, and web services to process XML files into Azure-hosted database tables.",
-      "Enabled user authentication via LDAP integration and migrated existing web and Java applications to Azure and Windows platforms.",
-      "Developed complex SQL stored procedures and views to fetch and transform data from CSV and XML sources.",
+      "Built configurable console apps, Windows applications, and web services that load XML files into Azure-hosted database tables.",
+      "Wrote the SQL stored procedures and views that transform the CSV and XML sources.",
+      "Migrated existing web and Java applications to Azure and added LDAP-based sign-in.",
     ],
   },
   {
@@ -110,11 +116,11 @@ export const projects: Project[] = [
     logo: "/images/logos/stri.png",
     endYear: 2021,
     tech: ["Angular", "AngularJS", "Node.js", "Asana", "Bitbucket"],
-    description: "Built modern single-page applications using AngularJS and Node.js with modularised, maintainable front-end architecture.",
+    description: "Client-facing single-page web applications built on AngularJS and Node.js.",
     highlights: [
-      "Built modern SPAs using AngularJS and Node.js with highly modularised and maintainable front-end architecture.",
-      "Acted as interface between development team and client, ensuring crisp communication and timely delivery.",
-      "Cooperated with back-end developers in building and integrating RESTful APIs.",
+      "Organized the front end into modular, reusable components to keep the codebase easy to maintain.",
+      "Built and integrated RESTful APIs together with the back-end team.",
+      "Served as the day-to-day contact between the dev team and the client, keeping scope and delivery dates clear.",
     ],
   },
   {
@@ -125,16 +131,14 @@ export const projects: Project[] = [
     logo: "/images/logos/deloitte.png",
     endYear: 2023,
     tech: ["C#", "Python", "MongoDB", "Docker", "Kubernetes", "Azure", "GCP", "ArgoCD", "Grafana"],
-    description: "Developed and productized near real-time microservices for data cleaning, address standardization, and PII-based identity unification on Azure and GCP.",
+    description: "Productized the near real-time microservices behind data cleaning, address standardization, and PII-based identity unification, running on Azure and GCP.",
     highlights: [
-      "Developed and productized near real-time microservices — Cleanse, Convert, CASS, Pinning, and Stitch — as Console applications and REST APIs.",
-      "Delivered scalable microservice architectures for diverse deployments using Airflow for orchestration on Azure and GCP container platforms.",
-      "Implemented multi-threading in the digital presence-based identity unification microservice — 4× performance boost, resolving a critical production blocker.",
-      "Resolved multi-threading issues in the PII-based identity unification microservice — 8× performance boost.",
-      "Refactored identity microservices to product standards, releasing multiple versions with 10–12% incremental performance improvements.",
-      "Resolved all security scan vulnerabilities (WhiteSource, JFrog Xray) across identity microservices, releasing hardened versions.",
-      "Enabled TLS across identity and unification microservices for secure communication.",
-      "Implemented dynamic runtime statistics for microservices as the foundation for platform UI metrics.",
+      "Built and productized five services (Cleanse, Convert, CASS address standardization, Pinning, and Stitch), each shipped as both a console app and a REST API.",
+      "Fixed a production-blocking bottleneck in the digital-identity unification service with multi-threading, making it 4× faster.",
+      "Fixed threading bugs in the PII-based unification service, making it 8× faster.",
+      "Refactored the identity services to product standards, with each release adding a 10–12% speed-up.",
+      "Cleared every WhiteSource and JFrog Xray finding and enabled TLS between services.",
+      "Added runtime statistics to each service, which became the data source for the platform UI's metrics.",
     ],
   },
   {
@@ -145,14 +149,13 @@ export const projects: Project[] = [
     logo: "/images/logos/deloitte.png",
     endYear: 2024,
     tech: ["Apache Airflow", "Python", "GCP", "Azure Kubernetes Service", "ArgoCD", "Grafana"],
-    description: "Engineered a batch ingestion pipeline orchestrating data quality and identity microservices, reducing operational costs by 25% and improving scalability by 20%.",
+    // CHECK: "improving scalability by 20%" — 20% more throughput? records/hour? Replace with the real measure.
+    description: "Built the Airflow batch pipeline that chains the data quality and identity microservices end to end, cutting operational costs by 25%.",
     highlights: [
-      "Architected and led the implementation of an end-to-end functional test suite for the orchestration layer.",
-      "Engineered a batch ingestion pipeline to orchestrate data quality and identity microservices, reducing operational costs by 25% and improving scalability by 20%.",
-      "Integrated a data splitting microservice into the orchestration pipeline after identifying and resolving integration gaps.",
-      "Deployed the orchestration layer on AKS and resolved multithreading issues post-deployment.",
-      "Created Grafana monitoring dashboards for consolidated Pod metrics and log monitoring across environments.",
-      "Deployed platform APIs using ArgoCD and built near real-time monitoring dashboards.",
+      "Designed and led an end-to-end functional test suite for the orchestration layer, so every pipeline change is validated before release.",
+      "Found and fixed the integration gaps that blocked the data-splitting microservice, then wired it into the pipeline.",
+      "Deployed the orchestration layer to AKS through ArgoCD and fixed the multithreading issues that only showed up after deployment.",
+      "Built Grafana dashboards that bring pod metrics and logs from every environment into one view.",
     ],
   },
   {
@@ -163,22 +166,15 @@ export const projects: Project[] = [
     logo: "/images/logos/deloitte.png",
     endYear: 2024,
     tech: ["Apache Spark", "Apache Airflow", "Python", "GCP", "AWS", "Azure", "Databricks", "MongoDB", "PostgreSQL", "Docker", "Kubernetes"],
-    description: "Migrated legacy .NET identity resolution pipeline to Apache Spark processing 800M records, then expanded to AWS and Azure (Databricks) — full multi-cloud support within 3 months.",
+    description: "Rebuilt a legacy .NET identity resolution pipeline on Apache Spark to process 800M records, then took it multi-cloud (GCP, AWS, Azure Databricks) in 3 months.",
     highlights: [
-      "Migrated legacy .NET identity resolution pipeline to Apache Spark, achieving a 70% performance improvement.",
-      "Designed and implemented a custom data pipeline capable of processing 800 million records, reducing processing time by 50%.",
-      "Developed a self-service portal reducing IDR deployment time from weeks to hours.",
-      "Coordinated deployments across multiple cloud environments, streamlining to a single-click deployment process.",
-      "Ported the identity resolution platform to AWS and Azure (Databricks), enabling multi-cloud support within 3 months.",
-      "Identified and resolved dynamic resource allocation issues in Autopilot clusters by enhancing the orchestration layer to allocate Pod resources dynamically.",
-      "Upgraded core infrastructure components (Orchestration, NoSQL DB, Relational DB) to newer versions and performed E2E validation.",
-      "Built an embedded analytics dashboard within Databricks, eliminating the need for a separate UI and reducing architecture complexity.",
-      "Authored runbooks, HLD documents, and deployment guides across AWS, Azure, and Databricks environments.",
-      "Resolved critical production issues including database crashes, service connectivity failures, and data processing blockers across multiple enterprise deployments.",
-      "Delivered secure non-root containerisation solutions, enabling delivery teams to independently build and manage hardened containers.",
-      "Remediated high-impact security vulnerabilities across identity and unification microservices, improving audit compliance and security posture.",
-      "Resolved address standardization reliability issues, data type failures, and hanging processes across production environments.",
-      "Supported PII-based and digital presence-based identity resolution pipelines across retail, healthcare, and financial services verticals.",
+      // CHECK: old text said both "70% performance improvement" and "reducing processing time by 50%". Keep one number.
+      "Moved the matching logic from .NET to Spark, making the pipeline 70% faster at 800M-record scale.",
+      "Cut client deployment time from weeks to hours with a self-service portal and one-click releases across all three clouds.",
+      "Fixed pod resource starvation on GKE Autopilot by making the orchestration layer request pod resources dynamically.",
+      "Built an analytics dashboard inside Databricks, removing the need for a separate UI service.",
+      "Shipped hardened non-root container images that delivery teams can build and run on their own.",
+      "Supported production deployments for retail, healthcare, and financial-services clients, resolving database crashes, connectivity failures, and processing blockers.",
     ],
   },
   {
@@ -189,13 +185,15 @@ export const projects: Project[] = [
     logo: "/images/logos/deloitte.png",
     endYear: 2026,
     tech: ["PySpark", "Databricks", "Feature Foundry", "Jupyter Notebooks", "GCP"],
-    description: "Designed a PySpark-based Data Prep Pipeline with advanced data quality checks to generate Final MRD for segmentation analysis.",
+    // CHECK: confirm MRD = model-ready dataset.
+    description: "Automated third-party data preparation for customer segmentation, producing the model-ready dataset (MRD) the segmentation analysis runs on.",
     highlights: [
-      "Designed and implemented a PySpark-based Data Prep Pipeline with advanced data quality checks to generate Final MRD for segmentation analysis.",
-      "Automated the third-party data pipeline and delivered it to UAT, significantly reducing manual effort.",
-      "Enabled analysts to transform raw data into MRD-ready data via self-serve Jupyter notebooks.",
-      "Designed an automated notebook deployment approach for seamless integration without manual intervention.",
-      "Achieved 90% code coverage and implemented static analysis feedback, improving performance and maintainability across segmentation and clustering modules.",
+      "Built the PySpark data-prep pipeline on Databricks with data-quality checks built into each step.",
+      // CHECK: add the before/after, e.g. "from ~X days of manual prep to a scheduled run".
+      "Automated the third-party data pipeline end to end and delivered it to UAT, replacing a manual process.",
+      "Gave analysts self-serve Jupyter notebooks to turn raw data into MRD-ready data without engineering help.",
+      "Automated notebook deployment so releases need no manual steps.",
+      "Raised test coverage to 90% and added static-analysis feedback across the segmentation and clustering modules.",
     ],
   },
   {
@@ -206,13 +204,13 @@ export const projects: Project[] = [
     logo: "/images/logos/deloitte.png",
     endYear: 2026,
     tech: ["GCP", "GKE", "KEDA", "Kubernetes", "Python", "PySpark", "BigQuery", "Cloud Run", "Helm"],
-    description: "Architected an AI/ML platform surfacing customer growth opportunities, leading its containerization on GKE and pioneering HTTP-trigger-based KEDA autoscaling — establishing the reference pattern adopted across the broader product portfolio.",
+    description: "Moved an AI/ML customer-growth platform onto GKE and introduced HTTP-triggered KEDA autoscaling, which became the reference pattern for the wider product portfolio.",
     highlights: [
-      "Owned the high-level design for containerizing the platform on GKE, taking the effort from baseline assessment through production rollout.",
-      "Pioneered HTTP-trigger-based KEDA autoscaling for the clustering aggregator job, replacing the prior PostgreSQL-polling pattern with an async trigger + Kubernetes Job model that scales to zero between runs.",
-      "Established Customer Growth as the first product in the portfolio to adopt the HTTP-trigger KEDA pattern, making it the reference architecture for sibling products.",
-      "Partnered with DevOps to codify the deployment shape so adjacent teams could re-use it without re-architecting from scratch.",
-      "Drove security remediation across the codebase (Mend scan findings), keeping the platform compliant alongside the modernization work.",
+      "Owned the high-level design for containerizing the platform on GKE, from baseline assessment through production rollout.",
+      // CHECK: if you have a cost or idle-compute number for scale-to-zero, add it here.
+      "Replaced PostgreSQL polling with HTTP-triggered KEDA autoscaling for the clustering aggregator, so jobs start on demand and scale to zero between runs.",
+      "Worked with DevOps to package the deployment as a reusable template, which sibling products now adopt instead of re-architecting.",
+      "Cleared Mend scan findings across the codebase alongside the migration.",
     ],
   },
   {
@@ -225,12 +223,10 @@ export const projects: Project[] = [
     tech: ["Python", "FastAPI", "PostgreSQL", "Kubernetes", "GCP", "KEDA", "ArgoCD"],
     description: "Leading a 10-member engineering team delivering zone- and store-level retail pricing applications, from core pricing architecture through release and production stabilization.",
     highlights: [
-      "Led a 10-member cross-functional engineering team, coordinating feature development, release readiness, testing, and production stabilization.",
-      "Architected core pricing capabilities: precomputed effective-price processing, recommendation CRUD workflows, competitor bundle support, and nested price-change database migrations.",
-      "Led end-to-end delivery of base-price, recommendation, constraint, batching, RBAC, and pricing-data ingestion workflows.",
-      "Directed remediation of 22 release-critical defects using incremental PR, merge, and validation cycles.",
-      "Modernized CI/CD pipelines, upgraded container and build configurations, and drove remediation of Snyk, OSS, DAST, and SonarQube findings.",
-      "Reviewed 114 pull requests and delivered 63 merged PRs, strengthening code quality, repository governance, and security.",
+      "Designed the core pricing capabilities: precomputed effective prices, recommendation workflows, competitor bundles, and nested price-change migrations.",
+      "Lead end-to-end delivery of base price, recommendations, constraints, batching, RBAC, and pricing-data ingestion.",
+      "Cleared 22 release-critical defects before release through small, validated PR cycles.",
+      "Modernized CI/CD and container builds, and drove remediation of Snyk, OSS, DAST, and SonarQube findings.",
     ],
   },
 ];
