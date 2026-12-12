@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteStats, hasStats, fullCount } from '../lib/site-stats';
 
 const skillCategories = [
   {
@@ -399,6 +400,12 @@ const education = [
       LLM-based platforms, and multi-cloud infrastructure across GCP, Azure, and AWS.
       Apache Airflow Champion (Astronomer, Cohort 3).
     </p>
+    {hasStats && (
+      <p style="color:var(--fg-muted); font-size:0.9rem; margin:1rem 0 0;">
+        The blog has had <strong style="color:var(--fg);">{fullCount(siteStats.totals.thisYear)} views</strong> from readers in <strong style="color:var(--fg);">{fullCount(siteStats.countries.count)} countries</strong> so far in {siteStats.totals.year}.
+        <a href="/stats/" title="Reader stats for traviteja.com" style="color:var(--accent);" class="hover:opacity-70 transition-opacity">See the stats →</a>
+      </p>
+    )}
   </header>
 
   <!-- Contact + Resume -->
