@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { getViews, formatViews } from '../lib/post-views';
+import ViewCount from './ViewCount.astro';
 
 interface Props {
   title: string;
@@ -14,7 +14,6 @@ interface Props {
 
 const { title, description, date, slug, tags = [], image } = Astro.props;
 const formatted = new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-const views = getViews(slug);
 ---
 
 <a href={`/blog/${slug}`} title={title} class="block group" style="text-decoration:none;">
@@ -27,21 +26,18 @@ const views = getViews(slug);
       <p style="color:var(--fg-muted); font-size:0.9rem; line-height:1.5; margin:0 0 0.75rem;" class="line-clamp-2">
         {description}
       </p>
-      <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-        <time style="color:var(--fg-muted); font-size:0.8rem;" datetime={date}>{formatted}</time>
-        {views > 0 && (
-          <span class="card-views">
-            <span aria-hidden="true">·</span>
-            <span>{formatViews(views)}</span>
+      <div style="display:flex; align-items:center; gap:0.5rem 0.75rem; flex-wrap:wrap;">
+        <span class="card-meta">
+          <time datetime={date}>{formatted}</time>
+          <ViewCount slug={slug} />
+          <span class="card-likes" data-like-slug={slug} hidden>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 10v12" />
+              <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+            </svg>
+            <span data-like-n></span><span class="sr-only"> likes</span>
           </span>
-        )}
-        <span class="card-likes" data-like-slug={slug} hidden>
-          <span aria-hidden="true">·</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7 10v12" />
-            <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
-          </svg>
-          <span data-like-n></span><span class="sr-only"> likes</span>
         </span>
         {tags.length > 0 && tags.slice(0, 3).map(tag => <span class="tag">{tag}</span>)}
       </div>
@@ -66,9 +62,10 @@ const views = getViews(slug);
 </a>
 
 <style is:global>
-  .card-likes { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--fg-muted); font-size: 0.8rem; margin-left: -0.35rem; }
+  /* Date, views and likes stay together on one line; tags wrap after them. */
+  .card-meta { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--fg-muted); font-size: 0.8rem; white-space: nowrap; }
+  .card-likes { display: inline-flex; align-items: center; gap: 0.3rem; font-variant-numeric: tabular-nums; }
   .card-likes[hidden] { display: none; }
-  .card-views { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--fg-muted); font-size: 0.8rem; margin-left: -0.35rem; }
 </style>
 
 <script>

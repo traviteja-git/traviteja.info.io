@@ -153,7 +153,7 @@ Existing diagrams in `public/diagrams/` for reference:
 
 ## View Counts (Google Analytics)
 
-- Each post page (meta row, after reading time) and each `BlogCard` (after the date) shows the post's all-time views from GA4, like "1.2K views". Hidden at 0.
+- `ViewCount.astro` shows the post's all-time GA4 views as an eye icon and a compact number ("1.2K", exact count in the tooltip and for screen readers) in the post meta row (after reading time) and in each `BlogCard` (date, views, likes stay on one line; tags wrap after). Hidden at 0. The like count on cards uses the same icon size and separator (`.meta-sep` in `global.css`).
 - `scripts/fetch-ga-views.mjs` (Node built-ins only) runs in `deploy.yml` before the build and writes `src/data/post-views.json`; `src/lib/post-views.ts` reads it at build time, so there is no client JS. `deploy.yml` also runs daily (01:00 UTC) to refresh the numbers.
 - Needs the GitHub Actions secrets `GA4_PROPERTY_ID` (numeric property ID, not the `G-...` tag ID) and `GA4_SERVICE_ACCOUNT_KEY` (service account JSON key with Viewer access on the property; Google Analytics Data API enabled). Without them, or on an API error, the step skips with a warning and the deploy carries on.
 - Keep the committed `src/data/post-views.json` empty (`"views": {}`); CI fills it.

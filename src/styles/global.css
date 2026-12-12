@@ -330,3 +330,6 @@ a:hover { color: var(--accent-hover); }
   font-weight: 500;
   letter-spacing: 0.01em;
 }
+
+/* Separator dot between items in post and card meta rows (views, likes). */
+.meta-sep { opacity: 0.4; margin-right: 0.2rem; }

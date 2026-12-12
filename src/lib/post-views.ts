@@ -15,7 +15,12 @@ export function getViews(slug: string | undefined): number {
   return typeof n === 'number' && n > 0 ? n : 0;
 }
 
-/** "1 view", "340 views", "1.2K views". */
-export function formatViews(n: number): string {
-  return `${n < 1000 ? n : compact.format(n)} ${n === 1 ? 'view' : 'views'}`;
+/** Short number for display: "340", "1.2K", "15.4K". */
+export function compactCount(n: number): string {
+  return n < 1000 ? String(n) : compact.format(n);
+}
+
+/** Exact count for tooltips and screen readers: "1 view", "1,234 views". */
+export function viewsLabel(n: number): string {
+  return `${n.toLocaleString('en-US')} ${n === 1 ? 'view' : 'views'}`;
 }
