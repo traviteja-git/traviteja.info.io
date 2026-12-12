@@ -1,0 +1,31 @@
+name: Draft check
+
+# Runs on every pull request. Fails while a changed post still has a
+# <!-- RAVI: ... --> marker (a spot that needs Ravi's own story) or a
+# Python snippet that doesn't compile. Make "Draft check" a required
+# status check on main so an unfinished draft can't be merged.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Draft check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check changed posts
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mapfile -t posts < <(git diff --name-only --diff-filter=AM "$BASE_SHA" "$HEAD_SHA" -- 'src/content/blog/*.md')
+          python3 scripts/check-draft.py "${posts[@]}"
