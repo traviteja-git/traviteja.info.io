@@ -7,9 +7,9 @@ image: "../../assets/blog/mcp-vs-cli-for-ai-agents/mcp-vs-cli-ai-agents.png"
 draft: false
 ---
 
-Two months ago my AI setup looked like most people's. I had MCP servers for GitHub, Jira and Confluence, and I ran a good part of my day through Claude: read the ticket, find the code, make the change, open the PR, update the page.
+Earlier this year I leaned on MCP servers for GitHub, Jira and Confluence, and I ran a good part of my day through Claude: read the ticket, find the code, make the change, open the PR, update the page.
 
-Now most of that runs through command-line tools. `gh` for GitHub, the Snyk CLI for fixing vulnerabilities, and the JFrog CLI (`jf`) for Artifactory and Xray. On the data side it's `kubectl`, `psql` and `docker`, which is where I spend my time when a Postgres change data capture (CDC) pipeline stops replicating.
+Now the CLI is my default. About 92% of my agent's tool calls go to the shell: `gh` for GitHub, the Snyk CLI for fixing vulnerabilities, and the JFrog CLI (`jf`) for Artifactory and Xray. On the data side it's `kubectl`, `psql` and `docker`, which is where I spend my time when a Postgres change data capture (CDC) pipeline stops replicating. MCP stayed for a few reads, like Jira tickets and Confluence pages.
 
 I also told myself the CLI was safer because my secrets stay in my environment.
 
@@ -19,25 +19,13 @@ That part turned out to be wrong. It's the section I'd most like you to read.
 
 ---
 
-## What changed when I moved to the CLI
+## What changed when the CLI became my default
 
-### I got my context budget back
+### It works when the server doesn't
 
-My earlier MCP setup loaded every tool definition up front, before I typed anything, and a crowded [context window](/blog/how-claude-works-architecture/) gives worse answers. In Anthropic's November 2025 example, five servers loaded 58 tools and about 55,000 tokens of definitions.
+Recently my GitHub MCP server failed to connect with an auth error, while `gh` kept working with the login I already had. Scalekit saw the same pattern in a March 2026 benchmark: across five read-only GitHub tasks with Claude Sonnet 4, 7 of 25 MCP runs failed on connection timeouts and every CLI run finished. That's one configuration, not a verdict on MCP, but a tool the agent can't reach is no use.
 
-The gap depends on the client. Claude Code can now load MCP tools on demand through tool search, which cut one Anthropic setup from about 77,000 tokens to 8,700.
-
-A Scalekit benchmark from March 2026 shows the upfront case. Across five read-only GitHub tasks, with Claude Sonnet 4 and all 43 GitHub MCP tools loaded at the start, `gh` used 4 to 32 times fewer tokens, and 7 of 25 MCP runs failed on connection timeouts. That's one configuration, not a verdict on MCP.
-
-### Claude handles the common commands
-
-In my sessions, Claude usually runs common `gh` and `snyk` commands without any extra guidance from me.
-
-The same goes for the data tools. When a CDC connector stalls, the agent goes straight to `kubectl exec` into the pod and a `psql` query on the replication slots, with nothing to explain.
-
-The JFrog CLI is less common, so I keep a short cheat sheet of my `jf` commands in a project instruction file.
-
-### Pipes come free
+### Pipes and scripts come free
 
 A Snyk scan of a real project returns a wall of JSON. With my old MCP setup, the whole result landed in the model's context. MCP doesn't have to work that way: a server can return filtered results, and Anthropic's code execution approach filters tool output in code before the model sees it.
 
@@ -50,6 +38,16 @@ snyk test --severity-threshold=high --json \
 ```
 
 The model sees a short list of packages and fixed versions.
+
+### The same commands run in CI
+
+The commands the agent runs are the ones my pipelines run. A loop that works in my terminal moves into CI with little change, and I can review the agent's work because I know these tools.
+
+In my sessions, Claude usually runs common `gh`, `snyk`, `kubectl` and `psql` commands without extra guidance. When a CDC connector stalls, it goes straight to `kubectl exec` into the pod and a `psql` query on the replication slots. The JFrog CLI is less common, so I keep a short cheat sheet of my `jf` commands in a project instruction file.
+
+### Tokens matter less than I expected
+
+I expected context to be the big win. An upfront MCP setup does cost a lot: in Anthropic's November 2025 example, five servers loaded 58 tools and about 55,000 tokens of definitions, and in Scalekit's test `gh` used 4 to 32 times fewer tokens. A crowded [context window](/blog/how-claude-works-architecture/) gives worse answers. But Claude Code now loads MCP tools on demand through tool search, and my own numbers below show how much that closes the gap.
 
 ---
 
@@ -149,7 +147,7 @@ I counted tool calls in the Claude Code session logs on my work laptop. The logs
 
 That's about 5,400 shell calls to 480 MCP calls, roughly 92% shell. MCP isn't dropping. It holds steady while shell use grows, which looks less like a clean switch and more like the CLI for most of the work and MCP for a few context reads.
 
-The token picture has moved too. With 190 MCP tools available, on-demand loading keeps their definitions to about 5,100 tokens, plus 2,800 for server instructions, out of a 200,000-token window. What matters more is what stays in context, because it gets re-read every turn: about 96% of the roughly 1.38 billion tokens I've used since mid-September were cache reads.
+Tokens are the smaller point. With 190 MCP tools available, on-demand loading keeps their definitions to about 5,100 tokens, plus 2,800 for server instructions, out of a 200,000-token window. What matters more is what stays in context, because it gets re-read every turn: about 96% of the roughly 1.38 billion tokens I've used since mid-September were cache reads.
 
 ---
 
@@ -182,7 +180,7 @@ It earns its keep when many people need the same integration with their own acce
 
 ## What I'd tell my team
 
-With a terminal I control, the CLI fits my engineering workflow better. It's cheaper on context, Claude handles it well, and it's what we run in CI anyway.
+With a terminal I control, the CLI fits my engineering workflow better. It's been more reliable in my setup, it pipes and scripts, Claude handles it well, and it's what we run in CI anyway.
 
 I'd stop calling it the secure option, though. Switching made me look hard at credential boundaries, and that turned out to be the more useful lesson. Scope the tokens, sandbox the agent, control where data can go and keep writes behind review.
 
