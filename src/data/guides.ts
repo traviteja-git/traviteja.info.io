@@ -47,6 +47,7 @@ export const guides: Guide[] = [
           { slug: 'make-your-repo-ai-ready', why: 'Set up the repo so every suggestion starts from the right context.' },
           { slug: 'claude-code-subagents', why: 'Delegate work without filling your main session.' },
           { slug: 'claude-agent-skills', why: 'Package instructions you keep retyping.' },
+          { slug: 'mcp-vs-cli-for-ai-agents', why: 'When an agent should run a CLI and when it needs an MCP server.' },
         ],
       },
       {
