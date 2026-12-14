@@ -23,13 +23,11 @@ That part turned out to be wrong. It's the section I'd most like you to read.
 
 ### I got my context budget back
 
-My earlier MCP setup loaded every tool definition up front, before I typed anything. In Anthropic's November 2025 example, five servers loaded 58 tools and about 55,000 tokens of definitions. Moving to the CLI removed most of that overhead for me.
+My earlier MCP setup loaded every tool definition up front, before I typed anything, and a crowded [context window](/blog/how-claude-works-architecture/) gives worse answers. In Anthropic's November 2025 example, five servers loaded 58 tools and about 55,000 tokens of definitions.
 
 The gap depends on the client. Claude Code can now load MCP tools on demand through tool search, which cut one Anthropic setup from about 77,000 tokens to 8,700.
 
-A Scalekit benchmark from March 2026 shows the upfront case. Across five read-only GitHub tasks, with Claude Sonnet 4 and all 43 GitHub MCP tools loaded at the start, `gh` used 4 to 32 times fewer tokens, and 7 of 25 MCP runs failed on connection timeouts. That's one configuration, not a verdict on MCP, but it matches what I saw.
-
-A crowded context window also gives worse answers, as I wrote in [how Claude works](/blog/how-claude-works-architecture/).
+A Scalekit benchmark from March 2026 shows the upfront case. Across five read-only GitHub tasks, with Claude Sonnet 4 and all 43 GitHub MCP tools loaded at the start, `gh` used 4 to 32 times fewer tokens, and 7 of 25 MCP runs failed on connection timeouts. That's one configuration, not a verdict on MCP.
 
 ### Claude handles the common commands
 
@@ -51,7 +49,7 @@ snyk test --severity-threshold=high --json \
   | sort -u
 ```
 
-The model sees a short list of packages and their fixed versions, not the whole report.
+The model sees a short list of packages and fixed versions.
 
 ---
 
@@ -59,7 +57,7 @@ The model sees a short list of packages and their fixed versions, not the whole 
 
 An Airflow repo pulls its packages through Artifactory, a scan flags high-severity vulnerabilities, and the fix has to land as a PR with a clean re-scan and passing tests.
 
-With my old MCP setup, the scanners weren't connected, so I pasted scan results in by hand. That was a gap in my integration, not in MCP. With the CLI, the agent runs the whole loop:
+With my old MCP setup, I pasted scan results in by hand, a gap in my integration rather than in MCP. With the CLI, the agent runs the whole loop:
 
 ```bash
 set -uo pipefail   # no -e: scanners exit non-zero when they find issues
@@ -102,7 +100,7 @@ gh pr create --title "Fix high-severity dependency findings" --body-file /tmp/pr
 gh pr checks --watch
 ```
 
-Two things in there matter more than they look. Snyk exits 1 when it finds vulnerabilities, so `set -e` would stop the loop at the first scan, and piping `snyk` straight into `jq` hides that exit code behind the last command in the pipe. And a clean scan doesn't mean Airflow still works, which is why the pins get installed and tested before anything is pushed.
+Snyk exits 1 when it finds vulnerabilities, so `set -e` would stop the loop at the first scan, and piping it into `jq` hides that exit code. And a clean scan doesn't mean Airflow still works, so the pins get tested before anything is pushed.
 
 The loop lives in a skill, a pattern I covered in [Claude Agent Skills](/blog/claude-agent-skills/).
 
@@ -112,9 +110,9 @@ The loop lives in a skill, a pattern I covered in [Claude Agent Skills](/blog/cl
 
 My reasoning was that with a CLI, the token never leaves my machine, so it must be safer. But if the agent has my shell, it has my environment. `gh` reads `GH_TOKEN` before any stored login. The JFrog CLI keeps its access token under `~/.jfrog`, and that file is only encrypted if you set `JFROG_CLI_ENCRYPTION_KEY` before you first save the config. Anything that can run `env` or `gh auth token` can read my token.
 
-The agent doesn't have to be malicious for this to go wrong. It only has to read something malicious.
+The agent doesn't have to be malicious. It only has to read something malicious.
 
-That has already happened. In May 2025, Invariant Labs showed a malicious public issue hijacking an agent that used the GitHub MCP server. The agent followed hidden instructions in the issue and posted data from the user's private repos into a public PR. No server bug was involved.
+That has already happened. In May 2025, Invariant Labs showed a malicious public issue hijacking an agent that used the GitHub MCP server, which then posted data from private repos into a public PR. No server bug was involved.
 
 A CLI agent holding a broad token is exposed the same way. Simon Willison calls this the lethal trifecta: private data, untrusted content, and a way to send data out. With public issues to read, my token, and `gh` and `curl`, my setup had all three.
 
@@ -128,8 +126,6 @@ So the question I ask now is which credentials and capabilities the agent's exec
 
 ## How I lock down CLI tokens now
 
-I still use the CLI. I just stopped treating my laptop shell as a safe place for broad tokens.
-
 Each token is scoped to the job. The GitHub token covers only the repos the agent needs and expires soon. For JFrog, `jf atc --expiry=3600` gives me a token that lasts an hour.
 
 Tokens aren't the only risk. The shell that runs `psql` can also run `DROP DATABASE`, and `kubectl` deletes as easily as it reads. So agents start read-only: a read-only database role and a Kubernetes context limited to get, list and logs.
@@ -140,11 +136,28 @@ The agent runs in a devcontainer with only the repo and its own tokens, and Clau
 
 ---
 
+## What my own logs say
+
+I counted tool calls in the Claude Code session logs on my work laptop. The logs only go back to September, and a grep over them is approximate:
+
+| Month (2026) | Shell calls | MCP calls |
+| --- | --- | --- |
+| September | 256 | 0 |
+| October | 1,468 | 30 |
+| November | 1,708 | 252 |
+| December (to the 14th) | 1,980 | 196 |
+
+That's about 5,400 shell calls to 480 MCP calls, roughly 92% shell. MCP isn't dropping. It holds steady while shell use grows, which looks less like a clean switch and more like the CLI for most of the work and MCP for a few context reads.
+
+The token picture has moved too. With 190 MCP tools available, on-demand loading keeps their definitions to about 5,100 tokens, plus 2,800 for server instructions, out of a 200,000-token window. What matters more is what stays in context, because it gets re-read every turn: about 96% of the roughly 1.38 billion tokens I've used since mid-September were cache reads.
+
+---
+
 ## How I choose now
 
 I default to an existing CLI when the agent has a terminal environment I control and the workflow benefits from scripts, pipes and reuse in CI. I use MCP when shared integrations, client compatibility or centrally managed access justify it.
 
-That's why MCP still earns its place in my week for Jira, Confluence and docs search like Microsoft Learn. In a client with no shell, like Claude on a phone, MCP is how the agent reaches those tools at all.
+That's why MCP still earns its place in my week for Jira, Confluence and docs search like Microsoft Learn, and in clients with no shell at all.
 
 The answer can differ by operation within one tool:
 
@@ -163,7 +176,7 @@ The answer can differ by operation within one tool:
 
 Ask why first. Wrapping one internal API for one user, or building one because everyone else did, are weak reasons. A direct API call ships faster.
 
-It earns its keep when many people need the same integration with their own access, or when every call has to be logged and traced to a person. If you build one, keep it small, write tool descriptions that say when not to use the tool, and put human approval on anything irreversible. For per-user access, OAuth token exchange (RFC 8693) is one pattern worth knowing. That's a post of its own.
+It earns its keep when many people need the same integration with their own access, or every call has to be traced to a person. Keep it small and put human approval on anything irreversible. For per-user access, OAuth token exchange (RFC 8693) is one pattern, and a post of its own.
 
 ---
 
