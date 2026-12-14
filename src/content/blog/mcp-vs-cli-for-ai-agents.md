@@ -7,9 +7,9 @@ image: "../../assets/blog/mcp-vs-cli-for-ai-agents/mcp-vs-cli-ai-agents.png"
 draft: false
 ---
 
-Two months ago my AI setup looked like most people's. I had MCP servers for GitHub, Jira and Confluence, and I ran a good part of my day through Claude: read the ticket, find the code, make the change, open the PR, update the page.
+Earlier this year I leaned on MCP servers for GitHub, Jira and Confluence, and I ran a good part of my day through Claude: read the ticket, find the code, make the change, open the PR, update the page.
 
-Now most of that runs through command-line tools. `gh` for GitHub, the Snyk CLI for fixing vulnerabilities, and the JFrog CLI (`jf`) for Artifactory and Xray. On the data side it's `kubectl`, `psql` and `docker`, which is where I spend my time when a Postgres change data capture (CDC) pipeline stops replicating.
+Now the CLI is my default. About 92% of my agent's tool calls go to the shell: `gh` for GitHub, the Snyk CLI for fixing vulnerabilities, and the JFrog CLI (`jf`) for Artifactory and Xray. On the data side it's `kubectl`, `psql` and `docker`, which is where I spend my time when a Postgres change data capture (CDC) pipeline stops replicating. MCP stayed for a few reads, like Jira tickets and Confluence pages.
 
 I also told myself the CLI was safer because my secrets stay in my environment.
 
@@ -19,27 +19,17 @@ That part turned out to be wrong. It's the section I'd most like you to read.
 
 ---
 
-## What changed when I moved to the CLI
+## What changed when the CLI became my default
 
-### I got my context budget back
+### It works when the server doesn't
 
-Every MCP tool definition loads into the model's context before you type anything. In Anthropic's November 2025 example, five servers loaded 58 tools and about 55,000 tokens of definitions. A Scalekit benchmark from March 2026 ran the same read-only GitHub tasks both ways: `gh` used 4 to 32 times fewer tokens, and 7 of 25 MCP runs failed on connection timeouts.
+Recently my GitHub MCP server failed to connect with an auth error, while `gh` kept working with the login I already had. Scalekit saw the same pattern in a March 2026 benchmark: across five read-only GitHub tasks with Claude Sonnet 4, 7 of 25 MCP runs failed on connection timeouts and every CLI run finished. That's one configuration, not a verdict on MCP, but a tool the agent can't reach is no use.
 
-`gh` costs me nothing until the agent runs it. That matters for more than the bill, because a crowded context window gives worse answers, as I wrote in [how Claude works](/blog/how-claude-works-architecture/).
+### Pipes and scripts come free
 
-<div class="callout callout-info">To be fair to MCP, this gap is closing. Claude Code now loads MCP tool definitions on demand through tool search, which cut one Anthropic setup from about 77,000 tokens to 8,700.</div>
+A Snyk scan of a real project returns a wall of JSON. With my old MCP setup, the whole result landed in the model's context. MCP doesn't have to work that way: a server can return filtered results, and Anthropic's code execution approach filters tool output in code before the model sees it.
 
-### The model already knows these tools
-
-I've never had to explain `gh pr checks --watch` or `snyk test --json` to Claude. It has seen them in public code thousands of times. With MCP, it reads a tool description someone wrote last month and guesses how the parameters fit.
-
-The same goes for the data tools. When a CDC connector stalls, the agent goes straight to `kubectl exec` into the pod and a `psql` query on the replication slots, with nothing to explain.
-
-The JFrog CLI is less common, so I keep a short cheat sheet of my `jf` commands in a project instruction file.
-
-### Pipes keep the noise out
-
-A Snyk scan of a real project returns a wall of JSON. Through MCP, all of it lands in the model's context. Through the shell, the agent filters it first:
+The shell just gives me that filtering with tools I already use:
 
 ```bash
 snyk test --severity-threshold=high --json \
@@ -47,38 +37,70 @@ snyk test --severity-threshold=high --json \
   | sort -u
 ```
 
-The model sees a short list of packages and their fixed versions, not the whole report.
+The model sees a short list of packages and fixed versions.
+
+### The same commands run in CI
+
+The commands the agent runs are the ones my pipelines run. A loop that works in my terminal moves into CI with little change, and I can review the agent's work because I know these tools.
+
+In my sessions, Claude usually runs common `gh`, `snyk`, `kubectl` and `psql` commands without extra guidance. When a CDC connector stalls, it goes straight to `kubectl exec` into the pod and a `psql` query on the replication slots. The JFrog CLI is less common, so I keep a short cheat sheet of my `jf` commands in a project instruction file.
+
+### Tokens matter less than I expected
+
+I expected context to be the big win. An upfront MCP setup does cost a lot: in Anthropic's November 2025 example, five servers loaded 58 tools and about 55,000 tokens of definitions, and in Scalekit's test `gh` used 4 to 32 times fewer tokens. A crowded [context window](/blog/how-claude-works-architecture/) gives worse answers. But Claude Code now loads MCP tools on demand through tool search, and my own numbers below show how much that closes the gap.
 
 ---
 
-## One task, both ways
+## My dependency-fix workflow
 
-An Airflow repo pulls its packages through Artifactory, a scan flags high-severity vulnerabilities, and the fix has to land as a PR with a clean re-scan.
+An Airflow repo pulls its packages through Artifactory, a scan flags high-severity vulnerabilities, and the fix has to land as a PR with a clean re-scan and passing tests.
 
-With my old MCP setup, the agent chained five or six GitHub tool calls, each dropping JSON into the context, and I pasted scan results in by hand.
-
-With the CLI, it's one loop:
+With my old MCP setup, I pasted scan results in by hand, a gap in my integration rather than in MCP. With the CLI, the agent runs the whole loop:
 
 ```bash
-# 1. High-severity findings, filtered with the jq line above
-snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high --json
+set -uo pipefail   # no -e: scanners exit non-zero when they find issues
 
-# 2. Cross-check with JFrog Xray and our curation policy
+# 1. Branch first, so every change lands on it
+git switch -c fix/high-severity-deps
+
+# 2. Install the current pins in a clean venv. Snyk reads the installed packages
+python -m venv /tmp/depcheck && . /tmp/depcheck/bin/activate
+pip install -r requirements.txt
+
+# 3. Find high-severity issues. Snyk exits 1 when it finds any, so record it and carry on
+snyk test --file=requirements.txt --package-manager=pip \
+  --severity-threshold=high --json > /tmp/snyk.json
+echo "snyk exit: $?"   # 0 clean, 1 issues found, 2 or 3 the scan itself failed
+jq -r '.vulnerabilities[] | "\(.packageName)@\(.version) -> \(.fixedIn[0] // "no fix")"' \
+  /tmp/snyk.json | sort -u
+
+# 4. Cross-check with JFrog Xray and our curation policy
 jf audit --sca --fixable-only --min-severity=High
 jf curation-audit
 
-# 3. The agent bumps the pins, then both scanners check again
+# 5. The agent bumps the pins in requirements.txt. Then check they still
+#    resolve together and the DAGs still load
+pip install -r requirements.txt && pip check
+pytest tests/
+
+# 6. Re-scan. Both should now come back clean
 snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high
 jf audit --sca --min-severity=High
 
-# 4. Branch, PR, and wait for CI
-git switch -c fix/high-severity-deps
-git commit -am "fix: bump dependencies flagged by Snyk and Xray"
+# 7. Commit only the file we meant to change, publish the branch, open the PR
+git add requirements.txt
+git commit -m "fix: bump dependencies flagged by Snyk and Xray"
+git push -u origin fix/high-severity-deps
+{ echo "Bumps dependencies flagged by Snyk and Xray."; echo;
+  jq -r '.vulnerabilities[] | "- \(.packageName)@\(.version): \(.title)"' /tmp/snyk.json | sort -u
+} > /tmp/pr-body.md
 gh pr create --title "Fix high-severity dependency findings" --body-file /tmp/pr-body.md
 gh pr checks --watch
 ```
 
-Two scanners check the agent's fix before I review it. The loop lives in a skill, a pattern I covered in [Claude Agent Skills](/blog/claude-agent-skills/).
+Snyk exits 1 when it finds vulnerabilities, so `set -e` would stop the loop at the first scan, and piping it into `jq` hides that exit code. And a clean scan doesn't mean Airflow still works, so the pins get tested before anything is pushed.
+
+The loop lives in a skill, a pattern I covered in [Claude Agent Skills](/blog/claude-agent-skills/).
 
 ---
 
@@ -86,15 +108,15 @@ Two scanners check the agent's fix before I review it. The loop lives in a skill
 
 My reasoning was that with a CLI, the token never leaves my machine, so it must be safer. But if the agent has my shell, it has my environment. `gh` reads `GH_TOKEN` before any stored login. The JFrog CLI keeps its access token under `~/.jfrog`, and that file is only encrypted if you set `JFROG_CLI_ENCRYPTION_KEY` before you first save the config. Anything that can run `env` or `gh auth token` can read my token.
 
-The agent doesn't have to be malicious for this to go wrong. It only has to read something malicious.
+The agent doesn't have to be malicious. It only has to read something malicious.
 
-That has already happened. In May 2025, Invariant Labs showed a malicious public issue hijacking an agent that used the GitHub MCP server. The agent followed hidden instructions in the issue and posted data from the user's private repos into a public PR. No server bug was involved.
+That has already happened. In May 2025, Invariant Labs showed a malicious public issue hijacking an agent that used the GitHub MCP server, which then posted data from private repos into a public PR. No server bug was involved.
 
 A CLI agent holding a broad token is exposed the same way. Simon Willison calls this the lethal trifecta: private data, untrusted content, and a way to send data out. With public issues to read, my token, and `gh` and `curl`, my setup had all three.
 
-Remote MCP genuinely helps here. The current MCP spec says HTTP servers should use OAuth 2.1, with tokens bound to that one server. The token never sits in a shell the agent can read.
+MCP doesn't settle this by itself either. A local stdio server takes credentials from its own environment, which may or may not be the agent's shell. A host can start it as a separate process with credentials the agent never touches. A remote server keeps the service's credentials on its side, but the client still holds an MCP access token. The spec describes how a client gets authorized. It doesn't isolate your processes.
 
-A local MCP server over stdio doesn't give you that. The spec says those servers should take credentials from the environment, the same one the agent can read. So the question I ask now is where the credential lives and what the agent can do with it.
+So the question I ask now is which credentials and capabilities the agent's execution environment can reach.
 
 ![Where the credential lives with a CLI, a local MCP server and a remote MCP server](/diagrams/mcp-vs-cli-credential-location.svg)
 
@@ -102,38 +124,49 @@ A local MCP server over stdio doesn't give you that. The spec says those servers
 
 ## How I lock down CLI tokens now
 
-I still use the CLI. I just stopped treating my laptop shell as a safe place for broad tokens.
-
 Each token is scoped to the job. The GitHub token covers only the repos the agent needs and expires soon. For JFrog, `jf atc --expiry=3600` gives me a token that lasts an hour.
 
 Tokens aren't the only risk. The shell that runs `psql` can also run `DROP DATABASE`, and `kubectl` deletes as easily as it reads. So agents start read-only: a read-only database role and a Kubernetes context limited to get, list and logs.
 
 The agent runs in a devcontainer with only the repo and its own tokens, and Claude Code's permission rules block `gh auth token`, `.env` files and `~/.jfrog`. Anything that pushes, publishes or posts waits for my approval.
 
-<div class="callout callout-danger">If your agent reads untrusted content and holds a token that can write, break one leg of the trifecta. Use a read-only token, cut network access, or require a human approval before anything leaves the machine.</div>
+<div class="callout callout-danger">Read-only credentials limit the damage an agent can do to the source system. They don't stop data from leaving. If the agent can still make an outbound request, private data can go with it. Preventing that takes control over outbound destinations and a review of any sensitive data before it leaves.</div>
 
 ---
 
-## One question decides it
+## What my own logs say
 
-My rule now is one question per operation: am I asking the agent to run a deterministic action, or to reason over structured results?
+I counted tool calls in the Claude Code session logs on my work laptop. The logs only go back to September, and a grep over them is approximate:
 
-Actions go on the CLI. Commits, PRs, builds and `terraform apply` run often, under my own login. Context goes through MCP. Jira acceptance criteria, a Confluence page or a Figma frame is data I want landing in the agent's reasoning, often with per-user access and an audit trail behind it.
+| Month (2026) | Shell calls | MCP calls |
+| --- | --- | --- |
+| September | 256 | 0 |
+| October | 1,468 | 30 |
+| November | 1,708 | 252 |
+| December (to the 14th) | 1,980 | 196 |
 
-That's where MCP still earns its place in my week: Jira, Confluence and docs search like Microsoft Learn. With no shell at all, like Claude on a phone, it's the only option.
+That's about 5,400 shell calls to 480 MCP calls, roughly 92% shell. MCP isn't dropping. It holds steady while shell use grows, which looks less like a clean switch and more like the CLI for most of the work and MCP for a few context reads.
 
-The catch is that the answer is per operation, not per tool:
+Tokens are the smaller point. With 190 MCP tools available, on-demand loading keeps their definitions to about 5,100 tokens, plus 2,800 for server instructions, out of a 200,000-token window. What matters more is what stays in context, because it gets re-read every turn: about 96% of the roughly 1.38 billion tokens I've used since mid-September were cache reads.
+
+---
+
+## How I choose now
+
+I default to an existing CLI when the agent has a terminal environment I control and the workflow benefits from scripts, pipes and reuse in CI. I use MCP when shared integrations, client compatibility or centrally managed access justify it.
+
+That's why MCP still earns its place in my week for Jira, Confluence and docs search like Microsoft Learn, and in clients with no shell at all.
+
+The answer can differ by operation within one tool:
 
 | Tool | CLI for | MCP for |
 | --- | --- | --- |
-| GitHub | Commits, PRs, merges | Pulling a diff into context when nothing else can reach it |
-| PostgreSQL | Versioned migrations | Read-only schema and query exploration |
+| GitHub | Commits, PRs, merges in my terminal | Clients with no shell |
+| PostgreSQL | Versioned migrations | Shared, read-only schema exploration |
 | Snyk, JFrog Xray | Scans in CI and my fix loop | Findings for teammates without a terminal |
 | Jira, Confluence, Figma | Rarely | Reading tickets, pages and designs |
-| npm, pip, builds, Terraform | Everything | Little to gain |
+| npm, pip, Terraform | Installs, builds and plans in my terminal and CI | Centrally managed access, if a team needs it |
 | Shared SaaS (Salesforce, PagerDuty) | Scripts under one login | Per-user scopes and audit |
-
-Scanners are where I bend the rule. Findings are structured results to reason over, which points to MCP. But `snyk test --json` piped through `jq` puts the same findings in context for far fewer tokens, so mine stay on the CLI.
 
 ---
 
@@ -141,32 +174,24 @@ Scanners are where I bend the rule. Findings are structured results to reason ov
 
 Ask why first. Wrapping one internal API for one user, or building one because everyone else did, are weak reasons. A direct API call ships faster.
 
-It's worth building when at least one of these is true:
-
-- **Many users:** the agent acts for different people, each with their own scopes.
-- **Audit:** every tool call has to be logged and traced to a person.
-- **Several systems:** the agent coordinates three or more systems with different auth.
-
-If you do build one, keep it small. Group tools by task, not by service, and write descriptions that say what the tool is for and when not to use it. A February 2026 study of 856 tools across 103 MCP servers found 97% of descriptions had at least one quality problem. Put human approval on anything irreversible, and give write tools idempotency keys, because agents retry.
-
-And run every tool as the person who asked, not a shared account. Exchange their token for one scoped to that tool (OAuth token exchange, RFC 8693), so each call carries their permissions and their name in the audit log.
+It earns its keep when many people need the same integration with their own access, or every call has to be traced to a person. Keep it small and put human approval on anything irreversible. For per-user access, OAuth token exchange (RFC 8693) is one pattern, and a post of its own.
 
 ---
 
 ## What I'd tell my team
 
-For engineers working in a terminal, the CLI is the better default for actions today. It's cheaper on context, the model knows it, and it's what you run in CI anyway.
+With a terminal I control, the CLI fits my engineering workflow better. It's been more reliable in my setup, it pipes and scripts, Claude handles it well, and it's what we run in CI anyway.
 
-I'd stop calling it the secure option, though. A CLI agent is only as safe as the tokens in its shell, so scope them, sandbox the agent and keep writes behind review.
+I'd stop calling it the secure option, though. Switching made me look hard at credential boundaries, and that turned out to be the more useful lesson. Scope the tokens, sandbox the agent, control where data can go and keep writes behind review.
 
 ---
 
 ## References
 
 - [Introducing advanced tool use](https://www.anthropic.com/engineering/advanced-tool-use): Anthropic on tool search and the token cost of MCP tool definitions
-- [Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp): Anthropic's five-server, 58-tool example
-- [MCP vs CLI benchmark](https://scalekit.com/blog/mcp-vs-cli-use): Scalekit's read-only GitHub tasks run both ways
-- [MCP Tool Descriptions Are Smelly](https://arxiv.org/abs/2602.14878): the study of 856 tool descriptions across 103 MCP servers
+- [Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp): Anthropic's five-server, 58-tool example and filtering tool output in code
+- [MCP vs CLI benchmark](https://scalekit.com/blog/mcp-vs-cli-use): Scalekit's five read-only GitHub tasks run both ways
+- [snyk test exit codes](https://docs.snyk.io/developer-tools/snyk-cli/commands/test#exit-codes): 0 clean, 1 vulnerabilities found, 2 and 3 failures
 - [GitHub MCP exploited](https://invariantlabs.ai/blog/mcp-github-vulnerability): Invariant Labs on the malicious issue that leaked private repo data
 - [The lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/): Simon Willison on private data, untrusted content and a way out
 - [MCP authorization spec](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization): OAuth 2.1 for HTTP servers, environment credentials for stdio
