@@ -9,7 +9,7 @@ draft: false
 
 Earlier this year I leaned on MCP servers for GitHub, Jira and Confluence, and I ran a good part of my day through Claude: read the ticket, find the code, make the change, open the PR, update the page.
 
-Now the CLI is my default. About 92% of my agent's tool calls go to the shell: `gh` for GitHub, the Snyk CLI for fixing vulnerabilities, and the JFrog CLI (`jf`) for Artifactory and Xray. On the data side it's `kubectl`, `psql` and `docker`, which is where I spend my time when a Postgres change data capture (CDC) pipeline stops replicating. MCP stayed for a few reads, like Jira tickets and Confluence pages.
+Now the CLI is my default. About 92% of my agent's shell and MCP calls go to the shell: `gh` for GitHub, the Snyk CLI for fixing vulnerabilities, and the JFrog CLI (`jf`) for Artifactory and Xray. On the data side it's `kubectl`, `psql` and `docker`, which is where I spend my time when a Postgres change data capture (CDC) pipeline stops replicating. MCP stayed for a few reads, like Jira tickets and Confluence pages.
 
 I also told myself the CLI was safer because my secrets stay in my environment.
 
@@ -58,47 +58,56 @@ An Airflow repo pulls its packages through Artifactory, a scan flags high-severi
 With my old MCP setup, I pasted scan results in by hand, a gap in my integration rather than in MCP. With the CLI, the agent runs the whole loop:
 
 ```bash
-set -uo pipefail   # no -e: scanners exit non-zero when they find issues
+set -euo pipefail
+work=$(mktemp -d)   # fresh scratch space on every run
+trap 'rm -rf "$work"' EXIT
 
 # 1. Branch first, so every change lands on it
 git switch -c fix/high-severity-deps
 
-# 2. Install the current pins in a clean venv. Snyk reads the installed packages
-python -m venv /tmp/depcheck && . /tmp/depcheck/bin/activate
+# 2. Install the current pins in a fresh venv. Snyk reads the installed packages
+python -m venv "$work/scan" && . "$work/scan/bin/activate"
 pip install -r requirements.txt
 
-# 3. Find high-severity issues. Snyk exits 1 when it finds any, so record it and carry on
+# 3. Find high-severity issues. Exit 1 means Snyk found some, which is expected here
+snyk_status=0
 snyk test --file=requirements.txt --package-manager=pip \
-  --severity-threshold=high --json > /tmp/snyk.json
-echo "snyk exit: $?"   # 0 clean, 1 issues found, 2 or 3 the scan itself failed
+  --severity-threshold=high --json > "$work/snyk.json" || snyk_status=$?
+case "$snyk_status" in
+  0|1) ;;   # 0 clean, 1 issues found
+  *) echo "Snyk scan failed: $snyk_status" >&2; exit "$snyk_status" ;;
+esac
 jq -r '.vulnerabilities[] | "\(.packageName)@\(.version) -> \(.fixedIn[0] // "no fix")"' \
-  /tmp/snyk.json | sort -u
+  "$work/snyk.json" | sort -u
 
-# 4. Cross-check with JFrog Xray and our curation policy
-jf audit --sca --fixable-only --min-severity=High
-jf curation-audit
+# 4. Cross-check with JFrog Xray. --fail=false: a policy match is expected here
+jf audit --sca --fixable-only --min-severity=High --fail=false
 
-# 5. The agent bumps the pins in requirements.txt. Then check they still
-#    resolve together and the DAGs still load
-pip install -r requirements.txt && pip check
+# 5. The agent bumps the pins in requirements.txt. Check them in a second
+#    fresh venv, so nothing left from step 2 can hide a conflict
+deactivate
+python -m venv "$work/verify" && . "$work/verify/bin/activate"
+pip install -r requirements.txt pytest
+pip check
 pytest tests/
 
-# 6. Re-scan. Both should now come back clean
+# 6. Final checks. Any finding or failure here stops the loop before the push
 snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high
-jf audit --sca --min-severity=High
+jf audit --sca --min-severity=High   # exits 3 if an Xray Fail Build rule matches
+jf curation-audit                    # exit code isn't documented, so I read its output too
 
 # 7. Commit only the file we meant to change, publish the branch, open the PR
 git add requirements.txt
 git commit -m "fix: bump dependencies flagged by Snyk and Xray"
 git push -u origin fix/high-severity-deps
 { echo "Bumps dependencies flagged by Snyk and Xray."; echo;
-  jq -r '.vulnerabilities[] | "- \(.packageName)@\(.version): \(.title)"' /tmp/snyk.json | sort -u
-} > /tmp/pr-body.md
-gh pr create --title "Fix high-severity dependency findings" --body-file /tmp/pr-body.md
+  jq -r '.vulnerabilities[] | "- \(.packageName)@\(.version): \(.title)"' "$work/snyk.json" | sort -u
+} > "$work/pr-body.md"
+gh pr create --title "Fix high-severity dependency findings" --body-file "$work/pr-body.md"
 gh pr checks --watch
 ```
 
-Snyk exits 1 when it finds vulnerabilities, so `set -e` would stop the loop at the first scan, and piping it into `jq` hides that exit code. And a clean scan doesn't mean Airflow still works, so the pins get tested before anything is pushed.
+The loop runs fail-fast. The first Snyk scan is the one place a finding is expected, so it records the exit code and only stops on 2 or 3, when the scan itself failed. After that, a failed install, test or final scan stops everything before the push, because a clean scan doesn't mean Airflow still works.
 
 The loop lives in a skill, a pattern I covered in [Claude Agent Skills](/blog/claude-agent-skills/).
 
@@ -126,9 +135,9 @@ So the question I ask now is which credentials and capabilities the agent's exec
 
 Each token is scoped to the job. The GitHub token covers only the repos the agent needs and expires soon. For JFrog, `jf atc --expiry=3600` gives me a token that lasts an hour.
 
-Tokens aren't the only risk. The shell that runs `psql` can also run `DROP DATABASE`, and `kubectl` deletes as easily as it reads. So agents start read-only: a read-only database role and a Kubernetes context limited to get, list and logs.
+Tokens aren't the only risk. The shell that runs `psql` can also run `DROP DATABASE`, and `kubectl` deletes as easily as it reads. So agents start read-only: a read-only database role, and Kubernetes credentials bound to an RBAC role that allows only the required read operations and pod logs. The `kubectl exec` I use for CDC debugging needs its own permission on top of that, so it's granted on purpose, not by default.
 
-The agent runs in a devcontainer with only the repo and its own tokens, and Claude Code's permission rules block `gh auth token`, `.env` files and `~/.jfrog`. Anything that pushes, publishes or posts waits for my approval.
+The agent runs in a devcontainer with only the repo and its own tokens, and anything that pushes, publishes or posts waits for my approval. Claude Code's permission rules also block `gh auth token`, `.env` files and `~/.jfrog`. That's an extra safeguard, not a wall: another allowed command could still read the token from the environment or the credential file.
 
 <div class="callout callout-danger">Read-only credentials limit the damage an agent can do to the source system. They don't stop data from leaving. If the agent can still make an outbound request, private data can go with it. Preventing that takes control over outbound destinations and a review of any sensitive data before it leaves.</div>
 
@@ -145,9 +154,9 @@ I counted tool calls in the Claude Code session logs on my work laptop. The logs
 | November | 1,708 | 252 |
 | December (to the 14th) | 1,980 | 196 |
 
-That's about 5,400 shell calls to 480 MCP calls, roughly 92% shell. MCP isn't dropping. It holds steady while shell use grows, which looks less like a clean switch and more like the CLI for most of the work and MCP for a few context reads.
+That's 5,412 shell calls to 478 MCP calls, about 92% shell. These counts describe my usage mix, not equivalent operations or a performance comparison. Many shell calls are Git, installs and tests that were never MCP candidates, and other built-in tools aren't counted. September is partial, December is incomplete, and the monthly numbers swing a lot. MCP remains part of my workflow, while shell calls account for most of these recorded invocations.
 
-Tokens are the smaller point. With 190 MCP tools available, on-demand loading keeps their definitions to about 5,100 tokens, plus 2,800 for server instructions, out of a 200,000-token window. What matters more is what stays in context, because it gets re-read every turn: about 96% of the roughly 1.38 billion tokens I've used since mid-September were cache reads.
+Tokens are the smaller point. With 190 MCP tools available, on-demand loading keeps their definitions to about 5,100 tokens, plus 2,800 for server instructions, out of a 200,000-token window. The bigger figure is caching. ccusage's daily totals add up input, output, cache-write and cache-read tokens, about 1.38 billion since mid-September, and about 96% of that was cache-read input. That reflects the same context being reused from the cache, not 1.38 billion unique tokens, and it doesn't show whether CLI or MCP is cheaper. I haven't checked whether resumed sessions are counted twice.
 
 ---
 
