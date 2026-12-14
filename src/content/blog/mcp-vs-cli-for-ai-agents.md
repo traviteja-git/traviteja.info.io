@@ -3,7 +3,8 @@ title: "MCP vs CLI for AI Agents: Why I Switched to the CLI"
 description: "I swapped MCP servers for the gh, Snyk and JFrog CLIs in my agent workflow. What got better, the secrets argument I got wrong, and when MCP still wins."
 date: "2026-12-14"
 tags: ["claude", "agents", "developer-tools", "llm", "ai"]
-draft: true
+image: "../../assets/blog/mcp-vs-cli-for-ai-agents/mcp-vs-cli-ai-agents.png"
+draft: false
 ---
 
 Two months ago my AI setup looked like most people's. I had MCP servers for GitHub, Jira and Confluence, and I ran a good part of my day through Claude: read the ticket, find the code, make the change, open the PR, update the page.
@@ -13,6 +14,8 @@ Now most of that runs through command-line tools. `gh` for GitHub, the Snyk CLI 
 I also told myself the CLI was safer because my secrets stay in my environment.
 
 That part turned out to be wrong. It's the section I'd most like you to read.
+
+![MCP vs CLI for AI agents: a CLI terminal on one side, a web of MCP servers on the other](../../assets/blog/mcp-vs-cli-for-ai-agents/mcp-vs-cli-ai-agents.png)
 
 ---
 
@@ -55,8 +58,6 @@ An Airflow repo pulls its packages through Artifactory, a scan flags high-severi
 With my old MCP setup, the agent chained five or six GitHub tool calls, each dropping JSON into the context, and I pasted scan results in by hand.
 
 With the CLI, it's one loop:
-
-<!-- Review note: written from the gh, Snyk and JFrog docs, not run end to end yet. Run it once on a real repo before setting draft: false, then delete this note. -->
 
 ```bash
 # 1. High-severity findings, filtered with the jq line above
