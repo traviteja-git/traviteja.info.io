@@ -162,6 +162,8 @@ Article content...
 5. Commit on a feature branch (`post/[slug]`) and open a PR
 6. After merge, resubmit sitemap in Google Search Console
 
+Automated drafts follow the same steps through `prompts/auto-draft-article.md`; see "Automated Drafts" in `CLAUDE.md`.
+
 ---
 
 ## Writing Style Guide

@@ -174,6 +174,16 @@ The GitHub Actions pipeline (`.github/workflows/deploy.yml`) runs on Linux with 
 - Every page must have a canonical URL, unique `<title>`, and `<meta name="description">`.
 - Do not add `<script>` tags or client-side JS without strong justification — this is a static site.
 
+## Automated Drafts
+
+Ideas live as GitHub issues (template "Article idea", label `idea`). Label one `draft-me` to queue it.
+
+- `.github/workflows/draft-article.yml` drafts the oldest `draft-me` issue every Monday 09:00 IST, or a chosen issue via Run workflow. It runs `prompts/auto-draft-article.md` with claude-code-action, opens a PR on `post/issue-<n>-<slug>`, and relabels the issue `drafted`.
+- Drafts may only use personal stories from `writing/experience-notes.md` or the issue. Elsewhere they leave `<!-- RAVI: ... -->` markers.
+- `.github/workflows/draft-check.yml` ("Draft check") fails while a changed post has a `RAVI:` marker or a Python snippet that doesn't compile (`scripts/check-draft.py`). It only catches syntax errors, not wrong API usage.
+- `.github/workflows/claude.yml`: a comment with `@claude` from the repo owner on a PR makes Claude edit that PR.
+- Needs the `ANTHROPIC_API_KEY` repo secret and the Claude GitHub App installed on the repo.
+
 ## Prompts Directory
 
 `prompts/` contains AI workflow templates for common tasks: drafting articles, publishing, creating feature branches, and generating hero images. Refer to these before starting those workflows.

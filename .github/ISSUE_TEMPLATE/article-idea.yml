@@ -1,0 +1,27 @@
+name: Article idea
+description: An idea for a blog post. Add the draft-me label when you want it drafted.
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: angle
+    attributes:
+      label: Angle
+      description: What's the take? What should a reader come away with?
+    validations:
+      required: true
+  - type: input
+    id: audience
+    attributes:
+      label: Who it's for
+      placeholder: e.g. data engineers new to Claude Code
+  - type: textarea
+    id: experience
+    attributes:
+      label: Your stories and numbers
+      description: Anything of your own the draft can use. This repo is public, so only what you'd publish. The draft won't invent experience; it marks spots for you instead.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Links and notes
+      description: Sources, posts to link, things to avoid.
