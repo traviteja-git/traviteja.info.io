@@ -1,6 +1,7 @@
 ---
 title: "Claude Certified Architect Exam: What the Domains Actually Test"
-description: "Preparing for the Claude Certified Architect Foundations exam — 60 scenario-based questions, 5 domains, $99. The non-obvious patterns that separate pass from fail, and how I'm prepping."
+seoTitle: "Claude Certified Architect Exam: What the Domains Test"
+description: "Claude Certified Architect Foundations exam: 60 scenario questions, 5 domains, $99. The patterns that separate pass from fail, and how I'm prepping."
 date: "2026-06-05"
 tags: ["claude", "ai", "agents", "prompt-engineering", "developer-tools"]
 image: "../../assets/blog/claude-cert/claude-certified-architect-exam-guide.png"

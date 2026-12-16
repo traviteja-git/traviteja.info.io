@@ -1,6 +1,6 @@
 ---
 title: "From Prompt Engineering to Orchestrating AI Agents"
-description: "A developer's journey from replacing Stack Overflow with ChatGPT to orchestrating multi-agent systems with MCP servers — how AI changed the way we actually build software."
+description: "How AI changed the way I build software: from replacing Stack Overflow with ChatGPT to orchestrating multi-agent systems with MCP servers."
 date: "2026-02-19"
 tags: ["ai", "agents", "prompt-engineering", "llm", "developer-tools"]
 image: "../../assets/blog/ai-agents/prompt-engineering-to-multi-agent-systems.png"

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { person } from '../lib/seo';
 import { siteStats, hasStats, fullCount } from '../lib/site-stats';
 
 const skillCategories = [
@@ -377,7 +378,9 @@ const education = [
 
 <BaseLayout
   title="About — Raviteja Tholupunoori"
-  description="Software Engineer III and Sr. Data Engineer with 10+ years of experience in data and AI platform engineering — building production-grade pipelines, LLM-based platforms, and multi-cloud infrastructure."
+  description="Software Engineer III and Sr. Data Engineer with 10+ years building production data pipelines, LLM-based platforms and multi-cloud infrastructure."
+  pageSchema="AboutPage"
+  pageSchemaExtra={{ mainEntity: person }}
 >
   <!-- Header -->
   <header class="mb-12 fade-in">

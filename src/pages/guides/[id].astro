@@ -4,6 +4,7 @@ import BlogCard from '../../components/BlogCard.astro';
 import SupabasePreconnect from '../../components/SupabasePreconnect.astro';
 import { getCollection } from 'astro:content';
 import { guides, type Guide } from '../../data/guides';
+import { pageTitle, personRef, websiteRef } from '../../lib/seo';
 
 export function getStaticPaths() {
   return guides.map(guide => ({ params: { id: guide.id }, props: { guide } }));
@@ -32,9 +33,13 @@ let position = 0;
 const collectionLD = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
+  '@id': `${pageUrl}#webpage`,
   name: guide.title,
   description: guide.description,
   url: pageUrl,
+  inLanguage: 'en',
+  isPartOf: websiteRef,
+  author: personRef,
   mainEntity: {
     '@type': 'ItemList',
     itemListElement: sections.flatMap(s =>
@@ -58,7 +63,11 @@ const breadcrumbLD = JSON.stringify({
 });
 ---
 
-<BaseLayout title={`${guide.title} — Raviteja Tholupunoori`} description={guide.description}>
+<BaseLayout
+  title={pageTitle(guide.title, [' — Raviteja Tholupunoori', ' — Raviteja'])}
+  description={guide.description}
+  pageSchema={false}
+>
   <SupabasePreconnect slot="head" />
   <script type="application/ld+json" slot="head" set:html={collectionLD} />
   <script type="application/ld+json" slot="head" set:html={breadcrumbLD} />

@@ -1,6 +1,7 @@
 ---
 title: "Claude Code Subagents: Delegate Tasks, Keep Your Context Clean"
-description: "How Claude Code subagents work, how to create them, and real examples — code review, test analysis, batch migrations — with context isolation that keeps long sessions fast."
+seoTitle: "Claude Code Subagents: Delegate Tasks, Keep Context Clean"
+description: "How Claude Code subagents work, how to create them, and real examples (code review, test analysis, batch migrations) that keep long sessions fast."
 date: "2026-03-26"
 tags: ["claude", "ai", "agents", "developer-tools", "llm"]
 image: "../../assets/blog/claude/claude-code-subagents-orchestration.png"

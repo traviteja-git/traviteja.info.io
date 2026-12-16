@@ -1,6 +1,6 @@
 ---
 title: "Claude Agent Skills: Stop Repeating Yourself"
-description: "Every time you explain your review format to Claude, you're wasting time. Skills fix this — write the instructions once, Claude applies them automatically. Here's exactly how."
+description: "Explaining your review format to Claude every time wastes time. Agent Skills fix that: write the instructions once and Claude applies them automatically."
 date: "2026-04-23"
 tags: ["claude", "agents", "developer-tools", "llm", "productivity"]
 image: "../../assets/blog/claude/claude-skills.png"

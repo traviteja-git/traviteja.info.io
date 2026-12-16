@@ -1,6 +1,6 @@
 ---
 title: "Apache Airflow Architecture Simplified"
-description: "Apache Airflow architecture explained: Web Server, Scheduler, Executor types, Workers, Metadata DB, and Message Broker — how DAGs and microservices collaborate to orchestrate data workflows at scale."
+description: "Apache Airflow architecture explained: web server, scheduler, executors, workers, metadata DB and message broker, and how they work together to run DAGs."
 date: "2024-07-18"
 tags: ["airflow", "data-engineering", "architecture"]
 image: "../../assets/blog/architecture/overview.gif"

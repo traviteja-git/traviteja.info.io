@@ -1,6 +1,6 @@
 ---
 title: "7 Skills to Master AI in 2026"
-description: "Most developers use AI like a search engine. Here's the playbook to use it like a force multiplier — seven skills that separate people who get results from people who get frustrated."
+description: "Most developers use AI like a search engine. Seven skills turn it into a force multiplier and separate people who get results from those who get stuck."
 date: "2026-02-25"
 tags: ["ai", "productivity", "developer-tools", "chatgpt", "prompt-engineering"]
 image: "../../assets/blog/ai-agents/7-skills-to-master-Ai.jpg"

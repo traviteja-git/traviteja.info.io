@@ -102,10 +102,10 @@ All SEO logic lives in `src/layouts/BaseLayout.astro` and `src/layouts/BlogLayou
 - Full Open Graph tags: `og:locale`, `og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:image`, `og:image:width` (1200), `og:image:height` (630)
 - `article:published_time` and `article:author` — when `type="article"`
 - Twitter/X card: `twitter:card`, `twitter:site` (@raviteja0096), `twitter:creator` (@raviteja0096), `twitter:title`, `twitter:description`, `twitter:image`
-- **WebSite JSON-LD** schema
-- **Person JSON-LD** schema with `sameAs`: LinkedIn (`www.linkedin.com/in/raviteja0096`), GitHub, Medium
-- **TechArticle JSON-LD** — only on blog posts (`type="article"`), includes `datePublished`, `dateModified`, publisher as `Organization` with logo
-- Named `<slot name="head" />` — for page-specific schema injection (used by BlogLayout)
+- **JSON-LD by page type** (entities and the `pageTitle()` helper live in `src/lib/seo.ts`):
+  - Home page only: **WebSite** + **Person** (with `sameAs`: LinkedIn, GitHub, Medium)
+  - Every other page: one page node, `WebPage` by default. Set `pageSchema="AboutPage"` / `"CollectionPage"` etc., add fields with `pageSchemaExtra` (About uses `mainEntity: person`), or `pageSchema={false}` when the page injects its own (blog posts, guides, blog index)
+- Named `<slot name="head" />` — for page-specific schema injection (BlogPosting, Blog, CollectionPage, breadcrumbs)
 - Google Search Console verification meta tag
 - GA4 + GTM scripts (async)
 - AdSense script (async)
@@ -113,7 +113,9 @@ All SEO logic lives in `src/layouts/BaseLayout.astro` and `src/layouts/BlogLayou
 
 ### BlogLayout.astro — Blog Posts Also Get:
 - Makes `image` URL absolute via `new URL(image, Astro.site)` before passing to BaseLayout
-- **BreadcrumbList JSON-LD** injected via `slot="head"` (Home → Blog → Article title)
+- **BlogPosting JSON-LD** (`datePublished`, `dateModified` from `updatedDate`, author/publisher as the Person, keywords from tags, part of the Blog) and **BreadcrumbList JSON-LD**, both via `slot="head"`
+- `<title>` is `seoTitle` (optional frontmatter) or `title`, with " — Raviteja" added only if it still fits in 60 characters. The H1 always uses `title`.
+- "Next in <guide>" link to the following post in the post's reading guide
 - Share buttons (LinkedIn + X/Twitter) with encoded URLs
 - Related posts section (passed in from `[slug].astro`)
 - Reading time display
