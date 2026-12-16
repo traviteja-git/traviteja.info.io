@@ -65,7 +65,7 @@ export const guides: Guide[] = [
     title: 'Apache Airflow: A Reading Guide',
     shortTitle: 'Apache Airflow',
     description:
-      'Every Apache Airflow article on traviteja.com in reading order: architecture, a local Docker Compose install, a real pipeline project and the Champions program.',
+      'Every Apache Airflow article in reading order: architecture, a local Docker Compose install, a real pipeline project and the Astronomer Champions program.',
     intro:
       "Airflow is the tool I've spent the most production hours with. These posts go from how it's built, to running it on your laptop, to how we used it on a real customer data platform.",
     sections: [

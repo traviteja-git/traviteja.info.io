@@ -4,6 +4,8 @@ const blog = defineCollection({
   type: 'content',
   schema: ({ image }) => z.object({
     title:       z.string(),
+    // Optional shorter title for <title>/search results (keep under ~60 chars); the H1 uses `title`.
+    seoTitle:    z.string().optional(),
     description: z.string(),
     date:        z.string(),
     updatedDate: z.string().optional(),

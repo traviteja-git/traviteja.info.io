@@ -1,6 +1,7 @@
 ---
 title: "Solving Data Pipeline Challenges with Apache Airflow: A Real-Life Example"
-description: "Real-world migration from Talend ETL to Apache Airflow for a customer data platform (CDP) processing 800M+ records — use cases, DAG design, pros and cons, and lessons from production pipelines."
+seoTitle: "Solving Data Pipeline Challenges with Apache Airflow"
+description: "How we moved a customer data platform processing 800M+ records from Talend to Apache Airflow: use cases, DAG design, pros and cons, and production lessons."
 date: "2024-07-09"
 tags: ["airflow", "data-engineering", "etl", "pipelines"]
 image: "../../assets/blog/pipeline/hero.jpeg"
