@@ -8,7 +8,6 @@ draft: true
 ---
 
 <!-- REVIEW NOTES (remove before publishing)
-- RAVI: did you do most of this from your phone? If so, say it after the "So I put one to work" paragraph. I left it out because I couldn't confirm it.
 - The chat images are recreated from the chat text, word for word, not app screenshots.
 - Industry facts rechecked Dec 20, 2026. Re-check before publishing, these products change weekly.
 - Sitemap and reading-guide entries are left for the publish step.
@@ -20,7 +19,7 @@ That same month, personal AI agents went mainstream. OpenAI brought its Dots age
 
 Four of the biggest AI companies shipped the same kind of product in two weeks.
 
-So I put one to work. Between December 11 and 17, I merged 22 pull requests into this site, and I asked for every one of them in a chat with Claude Duet. Likes and comments, then claps. View counts from Google Analytics. A public stats page. A new blog post. A round of fixes for pages Google wasn't indexing.
+So I put one to work. Between December 11 and 17, I merged 22 pull requests into this site, and I asked for every one of them in a chat with Claude Duet, mostly from my phone. Likes and comments, then claps. View counts from Google Analytics. A public stats page. A new blog post. A round of fixes for pages Google wasn't indexing.
 
 This is what that week looked like: the setup, the work, the mistakes, and what I still did myself.
 
