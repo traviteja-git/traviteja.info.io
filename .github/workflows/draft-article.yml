@@ -1,0 +1,118 @@
+name: Draft article
+
+# Writes one blog post draft from an issue labeled `draft-me` and opens a
+# pull request for review. Nothing goes live until the PR is merged.
+#
+# - Weekly: Monday 09:00 IST, takes the oldest open `draft-me` issue.
+# - Any time: Actions > Draft article > Run workflow, optionally with an
+#   issue number to draft that one now.
+#
+# Only issues opened by the repository owner are drafted. Needs the
+# ANTHROPIC_API_KEY secret and the Claude GitHub App on this repository.
+
+on:
+  schedule:
+    - cron: '30 3 * * 1'   # Monday 03:30 UTC = 09:00 IST
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'Issue number to draft (leave empty for the oldest draft-me issue)'
+        required: false
+        default: ''
+
+concurrency:
+  group: draft-article
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write   # lets the action use the Claude GitHub App's token
+    steps:
+      - name: Pick the issue to draft
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          INPUT_ISSUE: ${{ inputs.issue }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_ISSUE:-}" ]; then
+            if ! [[ "$INPUT_ISSUE" =~ ^[0-9]+$ ]]; then
+              echo "::error::Issue must be a number."; exit 1
+            fi
+            info=$(gh issue view "$INPUT_ISSUE" -R "$REPO" --json state,author --jq '.state + " " + .author.login')
+            if [ "$info" != "OPEN $OWNER" ]; then
+              echo "::error::Issue #$INPUT_ISSUE must be open and opened by $OWNER (got: $info)."; exit 1
+            fi
+            n="$INPUT_ISSUE"
+          else
+            n=$(gh issue list -R "$REPO" --state open --label draft-me --author "$OWNER" \
+                  --search 'sort:created-asc -label:drafted' --limit 1 --json number --jq '.[0].number // empty')
+          fi
+          if [ -z "$n" ]; then
+            echo "No open draft-me issue, nothing to draft this time." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Drafting issue #$n" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "issue=$n" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        if: steps.pick.outputs.issue != ''
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        if: steps.pick.outputs.issue != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.pick.outputs.issue != ''
+        run: npm ci
+
+      - name: Write the draft and open a PR
+        if: steps.pick.outputs.issue != ''
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Repository: ${{ github.repository }}
+            Issue to draft: #${{ steps.pick.outputs.issue }}
+
+            Read prompts/auto-draft-article.md and follow it exactly for this issue.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 60
+            --permission-mode acceptEdits
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,TodoWrite,Bash(gh issue view:*),Bash(npm run build),Bash(python3 scripts/check-draft.py:*),Bash(date:*),Bash(git status:*),Bash(git diff:*),Bash(git checkout -b:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(gh pr create:*)"
+
+      - name: Update the issue's labels
+        if: always() && steps.pick.outputs.issue != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ steps.pick.outputs.issue }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          pr=$(gh pr list -R "$REPO" --state open --json headRefName,url \
+                 --jq "[.[] | select(.headRefName | startswith(\"post/issue-$N-\"))][0].url // empty")
+          gh issue edit "$N" -R "$REPO" --remove-label draft-me || true
+          if [ -n "$pr" ]; then
+            gh issue edit "$N" -R "$REPO" --add-label drafted
+            echo "Draft PR: $pr" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh issue comment "$N" -R "$REPO" --body "The automated draft didn't produce a pull request this time. Run log: $RUN_URL. Add the draft-me label again to retry."
+            echo "::error::No draft PR was opened for issue #$N."
+            exit 1
+          fi
