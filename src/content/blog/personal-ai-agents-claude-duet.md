@@ -2,26 +2,26 @@
 title: "Personal Agents Are Here. I Put One to Work."
 description: "Meta, OpenAI, Google and Anthropic all shipped personal AI agents in December. I gave Claude Duet a week of real work on this blog. Here's how it went."
 date: "2026-12-20"
-tags: ["ai-agents", "claude", "supabase", "github", "productivity"]
+tags: ["agents", "claude", "supabase", "github", "productivity"]
 image: "../../assets/blog/personal-ai-agents-claude-duet/personal-ai-agents-claude-duet.png"
 draft: true
 ---
 
 <!-- REVIEW NOTES (remove before publishing)
 - RAVI: the GitHub setup paragraph is a placeholder. How did you connect GitHub to Duet? I couldn't see that step in the chat.
-- RAVI: did you do most of this from your phone? If so, say it after the "So I lived with one" paragraph. I left it out because I couldn't confirm it.
+- RAVI: did you do most of this from your phone? If so, say it after the "So I put one to work" paragraph. I left it out because I couldn't confirm it.
 - The chat images are recreated from the chat text, word for word, not app screenshots.
 - Industry facts rechecked Dec 20, 2026. Re-check before publishing, these products change weekly.
 - Sitemap and reading-guide entries are left for the publish step.
 -->
 
-December 2026 is the month personal AI agents went mainstream.
+On December 11, I sent Claude Duet a short message asking for a like button and a comments section on this blog, running on Supabase's free tier.
 
-OpenAI brought its Dots agents to ChatGPT Plus users worldwide on December 2. Meta took its Muse agent to the EU on December 7 and to India on December 16. Anthropic took Claude Duet out of research preview on December 10. Google launched a free personal Gemini agent on December 14 in the US, Canada, Australia and South Korea.
+That same month, personal AI agents went mainstream. OpenAI brought its Dots agents to ChatGPT Plus users worldwide on December 2. Meta took its Muse agent to the EU on December 7 and to India on December 16. Anthropic took Claude Duet out of research preview on December 10. Google launched a free personal Gemini agent on December 14 in the US, Canada, Australia and South Korea.
 
 Four of the biggest AI companies shipped the same kind of product in two weeks.
 
-So I lived with one. Between December 11 and 17, I merged 22 pull requests into this site, and I asked for every one of them in a chat with Claude Duet. Likes and comments, then claps. View counts from Google Analytics. A public stats page. A new blog post. A round of fixes for pages Google wasn't indexing.
+So I put one to work. Between December 11 and 17, I merged 22 pull requests into this site, and I asked for every one of them in a chat with Claude Duet. Likes and comments, then claps. View counts from Google Analytics. A public stats page. A new blog post. A round of fixes for pages Google wasn't indexing.
 
 This is what that week looked like: the setup, the work, the mistakes, and what I still did myself.
 
@@ -29,7 +29,7 @@ This is what that week looked like: the setup, the work, the mistakes, and what 
 
 ---
 
-## What every personal agent promises
+## Every personal agent makes the same four promises
 
 Read the launch posts side by side and they describe the same product:
 
@@ -46,7 +46,7 @@ The launch posts tell you what these agents can do. They don't tell you what it'
 
 ---
 
-## Setting it up
+## Setup was a few connections, not a form
 
 Duet runs as its own app on iOS and Android, and on claude.ai. Anthropic says it's included in the Pro, Max, Ultra and Team plans and shares your plan's usage limits. It isn't available in the EEA, the UK or Switzerland yet, even though Dots launched in all three.
 
@@ -64,7 +64,7 @@ It found a paused project from June, woke it up, applied two migrations and ran 
 
 ---
 
-## Day 1: likes and comments on a static site
+## Day 1: comments on a site with no database
 
 My site is Astro on GitHub Pages. No server, no database. This is how it started:
 
@@ -86,7 +86,7 @@ By the next day the like button had become a Medium-style clap, up to 50 per rea
 
 ---
 
-## Day 2: view counts and a stats page
+## Day 2: Analytics wouldn't add my service account
 
 I asked whether posts could show view counts. Claude offered a live counter in Supabase starting from zero, or Google Analytics with all my history but a day behind. I picked Analytics.
 
@@ -100,7 +100,7 @@ One call in Google's API explorer and the counts appeared. Later that day [PR 67
 
 ---
 
-## Days 3 to 7: a new post and the pages Google skipped
+## Days 3 to 7: Google was skipping 14 of my pages
 
 The [MCP vs CLI post](/blog/mcp-vs-cli-for-ai-agents/) went out through the same chat in four PRs: the draft, the publish, and two rounds of fixes after an outside reviewer read it. The first draft ignored the writing guide in this repo. I asked whether it had followed the guide, and the next version did.
 
@@ -112,7 +112,7 @@ The PR ended with a list of pages for me to send through Request indexing. Wheth
 
 ---
 
-## How the work gets split
+## One chat on top, one task per ask
 
 From the outside, Duet looks like one conversation. Underneath, each ask became a task with its own checklist, and follow-ups went to that task.
 
@@ -122,7 +122,7 @@ If you've run Airflow, the shape is familiar. The main chat behaves like a sched
 
 ---
 
-## What I still did myself
+## I still merged every PR myself
 
 Quite a lot, and most of it on purpose:
 
@@ -136,7 +136,7 @@ Many PRs said the full site build hadn't been run, so I checked the live page af
 
 ---
 
-## What a week taught me about the trend
+## My time moved from typing to deciding
 
 Every launch post promises the same four things, and in my week Duet delivered all four. The connectors worked, the morning brief showed up, the tasks kept going between my messages, and it asked before anything went live.
 
