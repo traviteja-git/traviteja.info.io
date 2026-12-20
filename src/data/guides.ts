@@ -53,6 +53,7 @@ export const guides: Guide[] = [
       {
         heading: 'The bigger picture',
         posts: [
+          { slug: 'personal-ai-agents-claude-duet', why: 'What it was like to hand a personal agent a week of real work.' },
           { slug: 'prompt-engineering-to-agent-orchestration', why: 'How the job moved from prompts to orchestrating agents.' },
           { slug: '7-skills-to-master-ai-2026', why: 'The habits that matter more than any single tool.' },
           { slug: 'claude-certified-architect-exam-guide', why: 'What the Claude Certified Architect exam actually tests.' },

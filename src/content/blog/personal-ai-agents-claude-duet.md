@@ -1,17 +1,11 @@
 ---
 title: "Personal Agents Are Here. I Put One to Work."
 description: "Meta, OpenAI, Google and Anthropic all shipped personal AI agents in December. I gave Claude Duet a week of real work on this blog. Here's how it went."
-date: "2026-12-20"
+date: "2026-12-21"
 tags: ["agents", "claude", "supabase", "github", "productivity"]
 image: "../../assets/blog/personal-ai-agents-claude-duet/personal-ai-agents-claude-duet.png"
-draft: true
+draft: false
 ---
-
-<!-- REVIEW NOTES (remove before publishing)
-- The chat images are recreated from the chat text, word for word, not app screenshots.
-- Industry facts rechecked Dec 20, 2026. Re-check before publishing, these products change weekly.
-- Sitemap and reading-guide entries are left for the publish step.
--->
 
 On December 11, I sent Claude Duet a short message asking for a like button and a comments section on this blog, running on Supabase's free tier.
 
