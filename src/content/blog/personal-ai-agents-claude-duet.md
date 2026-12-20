@@ -8,7 +8,6 @@ draft: true
 ---
 
 <!-- REVIEW NOTES (remove before publishing)
-- RAVI: the GitHub setup paragraph is a placeholder. How did you connect GitHub to Duet? I couldn't see that step in the chat.
 - RAVI: did you do most of this from your phone? If so, say it after the "So I put one to work" paragraph. I left it out because I couldn't confirm it.
 - The chat images are recreated from the chat text, word for word, not app screenshots.
 - Industry facts rechecked Dec 20, 2026. Re-check before publishing, these products change weekly.
@@ -54,7 +53,7 @@ Setup is a set of connections. You don't fill in a form. Claude asks for an app 
 
 **Gmail.** The first thing Duet did was tell me my Gmail sign-in had lapsed, with a card to reconnect it. Mail feeds the morning brief. I didn't need it for the site work.
 
-**GitHub.** <!-- RAVI: one or two lines on how you connected GitHub, and what you had to allow. --> Once it was connected, Claude cloned my repo, made changes on a branch and opened PRs. Nothing reached `main` without my merge.
+**GitHub.** I connected GitHub to Duet myself. Once it was connected, Claude cloned my repo, made changes on a branch and opened PRs. Nothing reached `main` without my merge.
 
 **Supabase.** I asked for likes and comments and said I'd like to use Supabase. Claude built the code first. When I asked whether we still needed to set up Supabase, it said yes, and that if I connected Supabase it could run the database script itself. I connected it. A couple of minutes later:
 
