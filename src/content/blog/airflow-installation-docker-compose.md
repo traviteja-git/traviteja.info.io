@@ -1,6 +1,7 @@
 ---
 title: "Airflow Installation Simplified — using Docker Compose / Podman Compose"
-description: "Step-by-step guide to install Apache Airflow locally using Docker Compose or Podman Compose — includes docker-compose.yml setup, environment config, and running the Airflow UI in minutes."
+seoTitle: "Airflow Installation with Docker Compose and Podman"
+description: "Step-by-step guide to install Apache Airflow locally with Docker Compose or Podman Compose: docker-compose.yml, environment config and the Airflow UI."
 date: "2024-07-03"
 tags: ["airflow", "docker", "devops", "data-engineering"]
 image: "../../assets/blog/installation/header.png"

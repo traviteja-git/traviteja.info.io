@@ -37,8 +37,8 @@ gh pr create && gh pr merge --merge
 
 ### Layouts
 
-- `src/layouts/BaseLayout.astro` — Shell for every page. Injects SEO meta tags, JSON-LD schemas (WebSite, Person, TechArticle), GA4, GTM, AdSense, theme flash prevention.
-- `src/layouts/BlogLayout.astro` — Wraps blog posts. Adds BreadcrumbList schema, share buttons, related posts, reading time. Converts relative image URLs to absolute before passing to BaseLayout.
+- `src/layouts/BaseLayout.astro` — Shell for every page. Injects SEO meta tags, JSON-LD per page type (WebSite + Person on the home page only; a WebPage/AboutPage/CollectionPage node elsewhere, see `src/lib/seo.ts`), GA4, GTM, AdSense, theme flash prevention.
+- `src/layouts/BlogLayout.astro` — Wraps blog posts. Adds BlogPosting and BreadcrumbList schema, share buttons, related posts, reading time. Converts relative image URLs to absolute before passing to BaseLayout.
 
 ### Styling
 
@@ -49,7 +49,8 @@ Theme is defined via CSS custom properties in `src/styles/global.css` (light/dar
 ```markdown
 ---
 title: "Post Title"
-description: "150–160 character description with target keywords"
+seoTitle: "Optional shorter <title>, under 60 chars (only if title is longer)"
+description: "Up to 155 characters, with target keywords"
 date: "YYYY-MM-DD"
 tags: ["tag1", "tag2"]
 image: "../../assets/blog/[post-slug]/[seo-descriptive-filename].png"

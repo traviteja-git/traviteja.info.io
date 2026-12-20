@@ -5,6 +5,7 @@ import PopularPosts from '../../components/PopularPosts.astro';
 import SupabasePreconnect from '../../components/SupabasePreconnect.astro';
 import { getCollection } from 'astro:content';
 import { guides } from '../../data/guides';
+import { BLOG_ID, SITE, personRef, websiteRef } from '../../lib/seo';
 
 const posts = (await getCollection('blog'))
   .filter(p => !p.data.draft)
@@ -21,6 +22,27 @@ function topicsFor(postTags: string[]): string {
   return matched.length > 0 ? matched.join(' ') : 'other';
 }
 
+const blogLD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  '@id': BLOG_ID,
+  name: 'Raviteja Tholupunoori — Blog',
+  description: 'Articles on Apache Airflow, AI agents, LLM tooling, GCP data pipelines, and modern data engineering workflows by Raviteja Tholupunoori.',
+  url: `${SITE}/blog/`,
+  inLanguage: 'en',
+  author: personRef,
+  publisher: personRef,
+  isPartOf: websiteRef,
+  blogPost: posts.map(p => ({
+    '@type': 'BlogPosting',
+    '@id': `${SITE}/blog/${p.slug}/#article`,
+    headline: p.data.title,
+    url: `${SITE}/blog/${p.slug}/`,
+    datePublished: new Date(p.data.date).toISOString(),
+    ...(p.data.updatedDate ? { dateModified: new Date(p.data.updatedDate).toISOString() } : {}),
+  })),
+});
+
 const grouped = topics.map(topic => ({
   ...topic,
   posts: posts.filter(p => (p.data.tags ?? []).some(t => topic.tags.includes(t))),
@@ -30,7 +52,9 @@ const grouped = topics.map(topic => ({
 <BaseLayout
   title="Blog — Raviteja Tholupunoori"
   description="Articles on Apache Airflow, AI agents, LLM tooling, GCP data pipelines, and modern data engineering workflows by Raviteja Tholupunoori."
+  pageSchema={false}
 >
+  <script type="application/ld+json" slot="head" set:html={blogLD} />
   <SupabasePreconnect slot="head" />
   <header class="mb-6">
     <h1 style="color:var(--fg); font-size:2rem; font-weight:700; margin:0 0 0.75rem;">Blog</h1>

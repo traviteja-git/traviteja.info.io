@@ -2,6 +2,7 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
+import { person, website, websiteRef, personRef } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -12,6 +13,14 @@ interface Props {
   type?: string;
   /** ISO 8601 date string for article:published_time */
   publishedDate?: string;
+  /**
+   * schema.org type for this page's JSON-LD node ('WebPage', 'AboutPage',
+   * 'CollectionPage', ...). Pass false when the page adds its own page-level
+   * JSON-LD through the head slot (blog posts, guides, the blog index).
+   */
+  pageSchema?: string | false;
+  /** Extra properties merged into the page's JSON-LD node (e.g. mainEntity). */
+  pageSchemaExtra?: Record<string, unknown>;
 }
 
 const {
@@ -20,83 +29,33 @@ const {
   image = 'https://traviteja.com/og-default.png',
   type = 'website',
   publishedDate,
+  pageSchema = 'WebPage',
+  pageSchemaExtra = {},
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const isHome = Astro.url.pathname === '/';
 
-const websiteLD = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Raviteja Tholupunoori',
-  url: 'https://traviteja.com',
-});
+// Home page: the WebSite and Person entities. Every other page: one node
+// describing that page, which points back to the site and its author.
+const siteLD = isHome
+  ? JSON.stringify({ '@context': 'https://schema.org', '@graph': [website, person] })
+  : null;
 
-const personLD = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Raviteja Tholupunoori',
-  alternateName: 'Ravi Teja Tholupunoori',
-  url: 'https://traviteja.com',
-  image: 'https://traviteja.com/avatar.jpg',
-  jobTitle: 'Senior Data Engineer',
-  description: 'Senior Data Engineer and Apache Airflow Champion at Deloitte with 10+ years building multi-cloud data pipelines on GCP, AWS, and Azure.',
-  worksFor: {
-    '@type': 'Organization',
-    name: 'Deloitte Digital',
-    url: 'https://www.deloittedigital.com'
-  },
-  alumniOf: {
-    '@type': 'CollegeOrUniversity',
-    name: 'CVR College of Engineering'
-  },
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Hyderabad',
-    addressCountry: 'IN'
-  },
-  knowsAbout: [
-    'Apache Airflow',
-    'Data Engineering',
-    'Google Cloud Platform',
-    'Amazon Web Services',
-    'Microsoft Azure',
-    'Apache Spark',
-    'Databricks',
-    'Identity Resolution',
-    'Python',
-    'Kubernetes'
-  ],
-  award: 'Astronomer Champions Program – Apache Airflow Champion (Cohort 3)',
-  sameAs: [
-    'https://linkedin.com/in/traviteja',
-    'https://github.com/traviteja-git',
-    'https://medium.com/@t_raviteja',
-    'https://www.astronomer.io/blog/introducing-cohort-3-astronomer-champions-program-apache-airflow/'
-  ]
-});
-
-const articleLD = type === 'article' ? JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'TechArticle',
-  headline: title,
-  description,
-  ...(image ? { image } : {}),
-  author: {
-    '@type': 'Person',
-    name: 'Raviteja Tholupunoori',
-    url: 'https://traviteja.com',
-  },
-  publisher: {
-    '@type': 'Organization',
-    name: 'Raviteja Tholupunoori',
-    logo: {
-      '@type': 'ImageObject',
-      url: 'https://traviteja.com/og-default.png',
-    },
-  },
-  ...(publishedDate ? { datePublished: publishedDate, dateModified: publishedDate } : {}),
-  url: canonicalURL.toString(),
-}) : null;
+const pageLD = !isHome && pageSchema
+  ? JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': pageSchema,
+      '@id': `${canonicalURL.toString()}#webpage`,
+      url: canonicalURL.toString(),
+      name: title,
+      description,
+      inLanguage: 'en',
+      isPartOf: websiteRef,
+      author: personRef,
+      ...pageSchemaExtra,
+    })
+  : null;
 ---
 
 <!doctype html>
@@ -140,14 +99,12 @@ const articleLD = type === 'article' ? JSON.stringify({
     <meta name="twitter:description" content={description} />
     {image && <meta name="twitter:image" content={image} />}
 
-    <!-- JSON-LD: WebSite (all pages) -->
-    <script type="application/ld+json" set:html={websiteLD} />
-    <!-- JSON-LD: Person (all pages) -->
-    <script type="application/ld+json" set:html={personLD} />
-    <!-- JSON-LD: Article (blog posts only) -->
-    {articleLD && <script type="application/ld+json" set:html={articleLD} />}
+    <!-- JSON-LD: WebSite + Person (home page only) -->
+    {siteLD && <script type="application/ld+json" set:html={siteLD} />}
+    <!-- JSON-LD: this page (WebPage, AboutPage, CollectionPage, ...) -->
+    {pageLD && <script type="application/ld+json" set:html={pageLD} />}
 
-    <!-- Additional page-level JSON-LD (e.g. breadcrumbs from BlogLayout) -->
+    <!-- Additional page-level JSON-LD (BlogPosting and breadcrumbs from BlogLayout, guides, blog index) -->
     <slot name="head" />
 
     <!-- Preconnect for external resources -->
