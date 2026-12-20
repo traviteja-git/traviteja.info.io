@@ -3,11 +3,11 @@ title: "Personal Agents Are Here. I Put One to Work."
 description: "Meta, OpenAI, Google and Anthropic all shipped personal AI agents in December. I gave Claude Duet a week of real work on this blog. Here's how it went."
 date: "2026-12-20"
 tags: ["ai-agents", "claude", "supabase", "github", "productivity"]
+image: "../../assets/blog/personal-ai-agents-claude-duet/personal-ai-agents-claude-duet.png"
 draft: true
 ---
 
 <!-- REVIEW NOTES (remove before publishing)
-- Hero image: not made yet. Gemini prompt is in the PR description.
 - RAVI: the GitHub setup paragraph is a placeholder. How did you connect GitHub to Duet? I couldn't see that step in the chat.
 - RAVI: did you do most of this from your phone? If so, say it after the "So I lived with one" paragraph. I left it out because I couldn't confirm it.
 - The chat images are recreated from the chat text, word for word, not app screenshots.
@@ -24,6 +24,8 @@ Four of the biggest AI companies shipped the same kind of product in two weeks.
 So I lived with one. Between December 11 and 17, I merged 22 pull requests into this site, and I asked for every one of them in a chat with Claude Duet. Likes and comments, then claps. View counts from Google Analytics. A public stats page. A new blog post. A round of fixes for pages Google wasn't indexing.
 
 This is what that week looked like: the setup, the work, the mistakes, and what I still did myself.
+
+![A personal AI agent on a phone, connected to GitHub, a database, email and analytics while a developer works at a laptop](../../assets/blog/personal-ai-agents-claude-duet/personal-ai-agents-claude-duet.png)
 
 ---
 
