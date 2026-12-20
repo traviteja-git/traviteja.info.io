@@ -1,0 +1,65 @@
+<svg width="1000" height="360" viewBox="0 0 1000 360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      text { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <!-- ── RECTS first ── -->
+  <rect width="1000" height="360" fill="#f8faff" rx="12"/>
+  <rect width="1000" height="360" fill="none" stroke="#e4e4e7" stroke-width="1.5" rx="12"/>
+
+  <!-- Claude side band and my side band -->
+  <rect x="20" y="70" width="600" height="170" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5" rx="10"/>
+  <rect x="640" y="70" width="180" height="170" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5" rx="10"/>
+
+  <!-- Boxes -->
+  <rect x="40"  y="120" width="170" height="90" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" rx="8"/>
+  <rect x="245" y="120" width="160" height="90" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" rx="8"/>
+  <rect x="440" y="120" width="160" height="90" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" rx="8"/>
+  <rect x="660" y="120" width="140" height="90" fill="#ffffff" stroke="#fdba74" stroke-width="1.5" rx="8"/>
+  <rect x="840" y="120" width="130" height="90" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" rx="8"/>
+
+  <!-- ── LINES next ── -->
+  <line x1="210" y1="165" x2="241" y2="165" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="405" y1="165" x2="436" y2="165" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="600" y1="165" x2="656" y2="165" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="800" y1="165" x2="836" y2="165" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Feedback loop: live check back to chat -->
+  <path d="M 905 210 L 905 290 L 125 290 L 125 214" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-blue)"/>
+
+  <!-- ── TEXT last ── -->
+  <text x="40" y="44" font-size="20" font-weight="700" fill="#18181b">How each feature moved through Claude Duet</text>
+
+  <text x="40"  y="98" font-size="13" font-weight="600" fill="#1d4ed8">CLAUDE DOES</text>
+  <text x="660" y="98" font-size="13" font-weight="600" fill="#c2410c">I DO</text>
+  <text x="840" y="98" font-size="13" font-weight="600" fill="#64748b">AUTOMATIC</text>
+
+  <text x="125" y="155" font-size="16" font-weight="600" fill="#18181b" text-anchor="middle">Chat</text>
+  <text x="125" y="178" font-size="13" fill="#52525b" text-anchor="middle">reads my ask,</text>
+  <text x="125" y="196" font-size="13" fill="#52525b" text-anchor="middle">offers choices</text>
+
+  <text x="325" y="155" font-size="16" font-weight="600" fill="#18181b" text-anchor="middle">Task</text>
+  <text x="325" y="178" font-size="13" fill="#52525b" text-anchor="middle">own checklist,</text>
+  <text x="325" y="196" font-size="13" fill="#52525b" text-anchor="middle">plan or code</text>
+
+  <text x="520" y="155" font-size="16" font-weight="600" fill="#18181b" text-anchor="middle">Pull request</text>
+  <text x="520" y="178" font-size="13" fill="#52525b" text-anchor="middle">Before / After,</text>
+  <text x="520" y="196" font-size="13" fill="#52525b" text-anchor="middle">setup steps listed</text>
+
+  <text x="730" y="155" font-size="16" font-weight="600" fill="#18181b" text-anchor="middle">Review</text>
+  <text x="730" y="178" font-size="13" fill="#52525b" text-anchor="middle">secrets, settings,</text>
+  <text x="730" y="196" font-size="13" fill="#52525b" text-anchor="middle">then merge</text>
+
+  <text x="905" y="155" font-size="16" font-weight="600" fill="#18181b" text-anchor="middle">Deploy</text>
+  <text x="905" y="178" font-size="13" fill="#52525b" text-anchor="middle">GitHub Pages</text>
+  <text x="905" y="196" font-size="13" fill="#52525b" text-anchor="middle">builds the site</text>
+
+  <text x="510" y="316" font-size="13" fill="#2563eb" text-anchor="middle">Claude checks the live page and reports back, and the next ask starts the loop again</text>
+</svg>
