@@ -2,14 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { person } from '../lib/seo';
 
-// Skill logos are local copies of devicon 2.18.0 (MIT) and Simple Icons 16.41.0 (CC0). Skills with no logo show as a name-only pill.
+// Skill logos are local copies of devicon 2.18.0 (MIT) and Simple Icons 16.41.0 (CC0); OpenAI mark from the CC0 'logos' set (@iconify-json/logos 1.2.21). Skills with no logo show as a name-only pill.
 const skillCategories = [
   {
     category: 'AI',
     skills: [
       { name: 'Claude',              src: '/images/logos/skills/claude.svg' },
-      { name: 'GitHub Copilot',      src: '/images/logos/skills/githubcopilot.svg' },
-      { name: 'ChatGPT' },
+      { name: 'GitHub Copilot',      src: '/images/logos/skills/github-copilot.svg' },
+      { name: 'ChatGPT', src: '/images/logos/skills/openai.svg', invertDark: true },
       { name: 'GenAI Prompt Eng.' },
       { name: 'LLMs & agents (MCP)' },
       { name: 'Semantic search' },
@@ -39,8 +39,6 @@ const skillCategories = [
       { name: 'GCP',            src: '/images/logos/skills/googlecloud.svg' },
       { name: 'Azure',          src: '/images/logos/skills/azure.svg' },
       { name: 'AWS',            src: '/images/logos/aws.svg' },
-      { name: 'Pub/Sub', src: '/images/logos/skills/googlepubsub.svg' },
-      { name: 'Cloud Composer', src: '/images/logos/skills/googlecloudcomposer.svg' },
     ],
   },
   {
@@ -63,13 +61,24 @@ const skillCategories = [
     ],
   },
   {
+    category: 'Monitoring',
+    skills: [
+      { name: 'Grafana',                src: '/images/logos/skills/grafana.svg' },
+      { name: 'Prometheus',             src: '/images/logos/skills/prometheus.svg' },
+      { name: 'Loki' },
+      { name: 'Google Cloud Monitoring' },
+      { name: 'Azure Monitor' },
+    ],
+  },
+  {
     category: 'CI/CD & Security',
     skills: [
       { name: 'GitHub Actions', src: '/images/logos/skills/githubactions.svg' },
       { name: 'Argo CD',        src: '/images/logos/skills/argocd.svg' },
       { name: 'SonarQube',      src: '/images/logos/skills/sonarqube.svg' },
       { name: 'Snyk', src: '/images/logos/skills/snyk.svg' },
-      { name: 'DAST' },
+      { name: 'Mend' },
+      { name: 'JFrog', src: '/images/logos/skills/jfrog.svg' },
     ],
   },
 ];
@@ -537,11 +546,11 @@ const education = [
             {category}
           </h3>
           <div class="flex flex-wrap gap-3">
-            {skills.map((skill: { name: string; src?: string; href?: string }) => {
+            {skills.map((skill: { name: string; src?: string; href?: string; invertDark?: boolean }) => {
               const inner = (
                 <>
                   {skill.src && (
-                    <img src={skill.src} alt="" width="22" height="22" loading="lazy" style="object-fit:contain; flex-shrink:0;" />
+                    <img src={skill.src} alt="" width="22" height="22" loading="lazy" class={skill.invertDark ? 'invert-dark' : undefined} style="object-fit:contain; flex-shrink:0;" />
                   )}
                   <span style="color:var(--fg); font-size:0.82rem; white-space:nowrap;">{skill.name}</span>
                 </>
