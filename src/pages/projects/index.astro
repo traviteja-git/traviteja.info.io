@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { projects, relativeTime } from '../../data/projects';
+import { projects } from '../../data/projects';
 ---
 
 <BaseLayout
   title="Data Engineering Projects — Raviteja Tholupunoori"
-  description="Data engineering and cloud architecture projects by Raviteja Tholupunoori: 10 roles across banking, retail and identity resolution on GCP, AWS and Azure."
+  description="Data engineering and cloud architecture projects by Raviteja Tholupunoori: 12 projects across banking, retail and identity resolution on GCP, AWS and Azure."
   pageSchema="CollectionPage"
 >
   <header class="mb-10">
@@ -15,10 +15,10 @@ import { projects, relativeTime } from '../../data/projects';
         These are the twelve projects that trace my path from a junior .NET developer on a Canadian bank's sales platform to a senior data engineer architecting multi-cloud identity resolution systems processing 800 million records. Each card below covers a specific engagement — the company, the tech stack, and what I actually built — click through for the full breakdown of highlights and outcomes.
       </p>
       <p>
-        The common thread across all of them is data movement at scale: ingesting messy files from external partners, cleaning and standardizing identity data, and orchestrating the pipelines that keep it flowing reliably in production. Early projects (2017–2020) were mostly C#/.NET microservices and SSIS packages for financial and retail clients at Capgemini and Deloitte. From 2020 onward, the work shifted toward Python, Apache Airflow, and Apache Spark running on GCP, AWS, and Azure — culminating in the identity resolution platform migration that cut processing time in half while scaling to hundreds of millions of records, and the Kubernetes-based autoscaling pattern (KEDA HTTP triggers) I helped pioneer for Deloitte's Customer Growth Opportunity platform in 2026.
+        The common thread across all of them is data movement at scale: ingesting messy files from external partners, cleaning and standardizing identity data, and orchestrating the pipelines that keep it flowing reliably in production. Early projects (2017–2020) were mostly C#/.NET microservices and SSIS packages for financial and retail clients at Capgemini and Deloitte. From 2020 onward, the work shifted toward Python, Apache Airflow, and Apache Spark running on GCP, AWS, and Azure — culminating in the identity resolution platform migration that raised processing throughput by 70% while scaling to hundreds of millions of records, and the Kubernetes-based autoscaling pattern (KEDA HTTP triggers) I helped pioneer for Deloitte's Customer Growth Opportunity platform in 2026.
       </p>
       <p>
-        Recurring themes worth calling out: cutting multi-day batch jobs down to hours (LGE's CDP pipeline went from 18–20 days to 2–3 days), containerizing legacy monoliths into microservices, and building the observability and testing infrastructure that makes those pipelines trustworthy in production rather than just fast in a demo.
+        Recurring themes worth calling out: cutting multi-day batch jobs down to hours (a consumer electronics client's CDP pipeline went from 18–20 days to 2–3 days), containerizing legacy monoliths into microservices, and building the observability and testing infrastructure that makes those pipelines trustworthy in production rather than just fast in a demo.
       </p>
     </div>
   </header>
@@ -50,7 +50,7 @@ import { projects, relativeTime } from '../../data/projects';
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <span style="color:var(--accent); font-size:0.78rem;">View details →</span>
-          <span style="color:var(--fg-muted); font-size:0.75rem;">{relativeTime(project.endYear)}</span>
+          <span style="color:var(--fg-muted); font-size:0.75rem;">{project.endYear ? project.period : 'Currently active'}</span>
         </div>
       </button>
     ))}

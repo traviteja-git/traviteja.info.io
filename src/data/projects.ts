@@ -34,10 +34,10 @@ export function relativeTime(endYear: number | null): string {
 
 export const projects: Project[] = [
   {
-    title: "Banking & Sales Platform (RBC)",
+    title: "Banking & Sales Platform",
     company: "Capgemini Technology Services",
     role: "Software Engineer",
-    period: "2017 – 2018",
+    period: "2016 – 2018",
     logo: "/images/logos/capgemini.png",
     endYear: 2018,
     tech: ["C#", "VB.Net", ".NET", "MVC", "TFS"],
@@ -64,21 +64,21 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "HP CX Transformation",
+    title: "CX Transformation – Global Technology Client",
     company: "Deloitte",
     role: "Business Technology Analyst",
     period: "2019",
     logo: "/images/logos/deloitte.png",
     endYear: 2019,
     tech: ["C#", "MS SQL", ".NET Core", "SSIS"],
-    description: "Built the SSIS ETL layer that loads multiple customer-experience data feeds into SQL Server for HP's CX transformation program.",
+    description: "Built the SSIS ETL layer that loads multiple customer-experience data feeds into SQL Server for a global technology company's CX transformation program.",
     highlights: [
       "Cleaned and routed each feed before load using lookup, derived-column, and conditional-split transformations.",
       "Wrote custom C# script components for transformations SSIS could not handle out of the box.",
     ],
   },
   {
-    title: "CDP Implementation (LGE)",
+    title: "CDP Implementation – Global Consumer Electronics Client",
     company: "Deloitte",
     role: "Business Technology Analyst",
     period: "2019 – 2020",
@@ -162,14 +162,13 @@ export const projects: Project[] = [
     title: "Identity Resolution – Cloud Agnostic Platform",
     company: "Deloitte",
     role: "Product Engineer 2",
-    period: "2023 – 2024",
+    period: "2021 – 2024",
     logo: "/images/logos/deloitte.png",
     endYear: 2024,
     tech: ["Apache Spark", "Apache Airflow", "Python", "GCP", "AWS", "Azure", "Databricks", "MongoDB", "PostgreSQL", "Docker", "Kubernetes"],
-    description: "Rebuilt a legacy .NET identity resolution pipeline on Apache Spark to process 800M records, then took it multi-cloud (GCP, AWS, Azure Databricks) in 3 months.",
+    description: "Rebuilt a legacy .NET identity resolution pipeline on Apache Spark to process 800 million records, then took it multi-cloud (GCP, AWS, Azure Databricks) in 3 months.",
     highlights: [
-      // CHECK: old text said both "70% performance improvement" and "reducing processing time by 50%". Keep one number.
-      "Moved the matching logic from .NET to Spark, making the pipeline 70% faster at 800M-record scale.",
+      "Moved the matching logic from .NET microservices to Spark, raising processing throughput by 70% at 800-million-record scale.",
       "Cut client deployment time from weeks to hours with a self-service portal and one-click releases across all three clouds.",
       "Fixed pod resource starvation on GKE Autopilot by making the orchestration layer request pod resources dynamically.",
       "Built an analytics dashboard inside Databricks, removing the need for a separate UI service.",
@@ -221,11 +220,10 @@ export const projects: Project[] = [
     logo: "/images/logos/deloitte.png",
     endYear: null,
     tech: ["Python", "FastAPI", "PostgreSQL", "Kubernetes", "GCP", "KEDA", "ArgoCD"],
-    description: "Leading a 10-member engineering team delivering zone- and store-level retail pricing applications, from core pricing architecture through release and production stabilization.",
+    description: "Leading a 14+ member engineering team delivering zone- and store-level retail pricing applications, from core pricing architecture through release and production stabilization.",
     highlights: [
       "Designed the core pricing capabilities: precomputed effective prices, recommendation workflows, competitor bundles, and nested price-change migrations.",
       "Lead end-to-end delivery of base price, recommendations, constraints, batching, RBAC, and pricing-data ingestion.",
-      "Cleared 22 release-critical defects before release through small, validated PR cycles.",
       "Modernized CI/CD and container builds, and drove remediation of Snyk, OSS, DAST, and SonarQube findings.",
     ],
   },

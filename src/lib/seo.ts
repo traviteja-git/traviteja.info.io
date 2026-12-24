@@ -43,8 +43,8 @@ export const person = {
   alternateName: 'Ravi Teja Tholupunoori',
   url: `${SITE}/`,
   image: `${SITE}/avatar.jpg`,
-  jobTitle: 'Senior Data Engineer',
-  description: 'Senior Data Engineer and Apache Airflow Champion at Deloitte with 10+ years building multi-cloud data pipelines on GCP, AWS, and Azure.',
+  jobTitle: 'Software Engineer III',
+  description: 'Tech Lead and Data & AI Platform Engineer at Deloitte, and Apache Airflow Champion, with 10+ years building multi-cloud data pipelines on GCP, AWS, and Azure.',
   worksFor: {
     '@type': 'Organization',
     name: 'Deloitte Digital',
