@@ -333,3 +333,6 @@ a:hover { color: var(--accent-hover); }
 
 /* Separator dot between items in post and card meta rows (views, likes). */
 .meta-sep { opacity: 0.4; margin-right: 0.2rem; }
+
+/* Black logos (e.g. OpenAI) on the About skills list: flip to white in dark mode */
+[data-theme="dark"] .invert-dark { filter: invert(1); }
