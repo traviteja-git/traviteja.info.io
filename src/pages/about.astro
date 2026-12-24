@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { person } from '../lib/seo';
 
-// Skill logos are local copies of devicon 2.18.0 (MIT). Skills with no logo there show as a name-only pill.
+// Skill logos are local copies of devicon 2.18.0 (MIT) and Simple Icons 16.41.0 (CC0). Skills with no logo show as a name-only pill.
 const skillCategories = [
   {
     category: 'AI',
@@ -28,9 +28,9 @@ const skillCategories = [
     skills: [
       { name: 'Apache Airflow', src: '/images/logos/skills/apacheairflow.svg', href: '/blog/airflow-architecture-simplified/' },
       { name: 'Apache Spark',   src: '/images/logos/skills/apachespark.svg' },
-      { name: 'Databricks' },
-      { name: 'BigQuery' },
-      { name: 'Talend' },
+      { name: 'Databricks', src: '/images/logos/skills/databricks.svg' },
+      { name: 'BigQuery', src: '/images/logos/skills/googlebigquery.svg' },
+      { name: 'Talend', src: '/images/logos/skills/talend.svg' },
     ],
   },
   {
@@ -39,8 +39,8 @@ const skillCategories = [
       { name: 'GCP',            src: '/images/logos/skills/googlecloud.svg' },
       { name: 'Azure',          src: '/images/logos/skills/azure.svg' },
       { name: 'AWS',            src: '/images/logos/aws.svg' },
-      { name: 'Pub/Sub' },
-      { name: 'Cloud Composer' },
+      { name: 'Pub/Sub', src: '/images/logos/skills/googlepubsub.svg' },
+      { name: 'Cloud Composer', src: '/images/logos/skills/googlecloudcomposer.svg' },
     ],
   },
   {
@@ -68,7 +68,7 @@ const skillCategories = [
       { name: 'GitHub Actions', src: '/images/logos/skills/githubactions.svg' },
       { name: 'Argo CD',        src: '/images/logos/skills/argocd.svg' },
       { name: 'SonarQube',      src: '/images/logos/skills/sonarqube.svg' },
-      { name: 'Snyk' },
+      { name: 'Snyk', src: '/images/logos/skills/snyk.svg' },
       { name: 'DAST' },
     ],
   },
@@ -208,6 +208,11 @@ const certifications = [
     subtitle: 'Deloitte Certified — GenAI Guild Program',
     logo: '/images/logos/genai_deloittte.png',
   },
+  {
+    name: 'Agentic AI Practicum',
+    subtitle: 'Deloitte — Completion certificate for building, scaling, evaluating and deploying production-ready AI agents',
+    logo: '/images/logos/deloitte.png',
+  },
 ];
 
 const achievements = [
@@ -215,6 +220,7 @@ const achievements = [
     title: 'Apache Airflow Champion',
     subtitle: 'Selected as Astronomer Champion — a global initiative for passionate Apache Airflow advocates.',
     logo: '/images/logos/airflow_champion.png',
+    href: 'https://www.astronomer.io/champions/',
   },
   {
     title: 'Hackathon Mentor — Beyond the DAG',
@@ -226,6 +232,7 @@ const achievements = [
     title: 'Google Skill Badges',
     subtitle: 'Multiple Skill Badges, Arcade Points and Google SWAG via Cloud Skills Boost.',
     logo: '/images/logos/gcp_skillboost.png',
+    href: 'https://partner.skills.google/public_profiles/f56ff14d-201b-4bdc-93b5-bc6c677d7330',
   },
   {
     title: 'Client & Internal Awards',
